@@ -22,6 +22,8 @@ task-master expand --id=<id> --research --force              # Break task into s
 task-master update-task --id=<id> --prompt="changes"         # Update specific task
 task-master update --from=<id> --prompt="changes"            # Update multiple tasks from ID onwards
 task-master update-subtask --id=<id> --prompt="notes"        # Add implementation notes to subtask
+task-master edit-task --id=<id> --details="exact text"       # Edit task fields as written (no AI)
+task-master edit-subtask --id=<id> --append-details="note"   # Edit subtask / append note (no AI)
 
 # Analysis & Planning
 task-master analyze-complexity --research          # Analyze task complexity
@@ -110,13 +112,13 @@ Task Master provides an MCP server that Claude Code can connect to. Configure in
 
 ### MCP Tool Tiers
 
-Default: `core` (7 tools). Set via `TASK_MASTER_TOOLS` env var.
+Default: `core` (11 tools). Set via `TASK_MASTER_TOOLS` env var.
 
 | Tier | Count | Tools |
 |------|-------|-------|
-| `core` | 7 | `get_tasks`, `next_task`, `get_task`, `set_task_status`, `update_subtask`, `parse_prd`, `expand_task` |
-| `standard` | 14 | core + `initialize_project`, `analyze_project_complexity`, `expand_all`, `add_subtask`, `remove_task`, `add_task`, `complexity_report` |
-| `all` | 44+ | standard + dependencies, tags, research, autopilot, scoping, models, rules |
+| `core` | 11 | `get_tasks`, `next_task`, `get_task`, `set_task_status`, `update_subtask`, `parse_prd`, `expand_task`, `add_task`, `add_subtask`, `edit_task`, `edit_subtask` |
+| `standard` | 16 | core + `initialize_project`, `analyze_project_complexity`, `expand_all`, `remove_task`, `complexity_report` |
+| `all` | 46+ | standard + dependencies, tags, research, autopilot, scoping, models, rules |
 
 **Upgrade when tool unavailable:** Edit MCP config, change `TASK_MASTER_TOOLS` from `"core"` to `"standard"` or `"all"`, restart MCP.
 
@@ -402,6 +404,8 @@ These commands make AI calls and may take up to a minute:
 - `update` / `task-master update`
 - `update_task` / `task-master update-task`
 - `update_subtask` / `task-master update-subtask`
+
+`add_task` / `task-master add-task` makes no AI call when given a title and description instead of a prompt. `add_subtask`, `edit_task` and `edit_subtask` never call AI.
 
 ### File Management
 

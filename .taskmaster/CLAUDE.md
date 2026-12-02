@@ -22,6 +22,8 @@ task-master expand --id=<id> --research --force              # Break task into s
 task-master update-task --id=<id> --prompt="changes"         # Update specific task
 task-master update --from=<id> --prompt="changes"            # Update multiple tasks from ID onwards
 task-master update-subtask --id=<id> --prompt="notes"        # Add implementation notes to subtask
+task-master edit-task --id=<id> --details="exact text"       # Edit task fields as written (no AI)
+task-master edit-subtask --id=<id> --append-details="note"   # Edit subtask / append note (no AI)
 
 # Analysis & Planning
 task-master analyze-complexity --research          # Analyze task complexity
@@ -113,13 +115,13 @@ Task Master uses tiered tool loading to optimize context window usage:
 
 | Tier | Tools | Use Case |
 |------|-------|----------|
-| `core` | 7 | Minimal daily workflow tools (default) |
-| `standard` | 14 | Common task management |
-| `all` | 42+ | Full suite with research, autopilot, dependencies |
+| `core` | 11 | Minimal daily workflow tools (default) |
+| `standard` | 16 | Common task management |
+| `all` | 46+ | Full suite with research, autopilot, dependencies |
 
-**Core tools (7):** `get_tasks`, `next_task`, `get_task`, `set_task_status`, `update_subtask`, `parse_prd`, `expand_task`
+**Core tools (11):** `get_tasks`, `next_task`, `get_task`, `set_task_status`, `update_subtask`, `parse_prd`, `expand_task`, `add_task`, `add_subtask`, `edit_task`, `edit_subtask`
 
-**Standard adds (7 more):** `initialize_project`, `analyze_project_complexity`, `expand_all`, `add_subtask`, `remove_task`, `add_task`, `complexity_report`
+**Standard adds (5 more):** `initialize_project`, `analyze_project_complexity`, `expand_all`, `remove_task`, `complexity_report`
 
 **All tier adds:** Dependency management, tag management, research, autopilot TDD workflow, scope up/down, models, rules
 
@@ -404,6 +406,8 @@ These commands make AI calls and may take up to a minute:
 - `update` / `task-master update`
 - `update_task` / `task-master update-task`
 - `update_subtask` / `task-master update-subtask`
+
+`add_task` / `task-master add-task` makes no AI call when given a title and description instead of a prompt. `add_subtask`, `edit_task` and `edit_subtask` never call AI.
 
 ### File Management
 

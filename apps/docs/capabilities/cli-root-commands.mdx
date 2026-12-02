@@ -91,6 +91,38 @@ sidebarTitle: "CLI Commands"
     Unlike the `update-task` command which replaces task information, the `update-subtask` command _appends_ new information to the existing subtask details, marking it with a timestamp. This is useful for iteratively enhancing subtasks while preserving the original content.
   </Accordion>
 
+  <Accordion title="Edit a Task Manually (no AI)">
+    ```bash
+    # Change fields exactly as written - nothing is rewritten by AI
+    task-master edit-task <id> --title="<text>" --description="<text>"
+
+    # Replace details and test strategy, and change priority
+    task-master edit-task --id=3 --details="<text>" --test-strategy="<text>" --priority=high
+
+    # Replace dependencies (use --dependencies="" to remove all)
+    task-master edit-task 3 --dependencies=1,2
+
+    # Append a timestamped note to the details
+    task-master edit-task 3 --append-details="<note>"
+    ```
+
+    Only the options you pass change; every other field is kept. Available options: `--title`, `--description`, `--details`, `--test-strategy`, `--priority` (low, medium, high, critical), `--dependencies`, `--append-details`, `--tag`, and `--format=json`. Use `set-status` to change status. Notes added with `--append-details` use the same `<info added on ...>` block as `update-subtask`. MCP tool: `edit_task`.
+  </Accordion>
+
+  <Accordion title="Edit a Subtask Manually (no AI)">
+    ```bash
+    # Same options as edit-task, for a subtask
+    task-master edit-subtask <parentId.subtaskId> --details="<text>"
+
+    # Example: append a note to subtask 2 of task 5
+    task-master edit-subtask --id=5.2 --append-details="Rate limit is 100 requests per minute"
+    ```
+
+    In `--dependencies`, a plain number refers to a sibling subtask (on `5.2`, `1` means `5.1`); use `parentId.subtaskId` for any other subtask. MCP tool: `edit_subtask`.
+
+    The `edit-*` commands change text exactly as written. The `update-*` commands use AI to rewrite or add content.
+  </Accordion>
+
   <Accordion title="Generate Task Files">
     ```bash
     # Generate individual task files from tasks.json
@@ -206,6 +238,12 @@ sidebarTitle: "CLI Commands"
 
     # Add a task with priority
     task-master add-task --prompt="Description" --priority=high
+
+    # Add a task manually, exactly as written (no AI)
+    task-master add-task --title="<title>" --description="<text>" --details="<text>" --test-strategy="<text>"
+
+    # Add a subtask manually (no AI)
+    task-master add-subtask --parent=<id> --title="<title>" --description="<text>" --details="<text>" --test-strategy="<text>"
     ```
   </Accordion>
 

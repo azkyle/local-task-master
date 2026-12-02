@@ -41,6 +41,10 @@ Keep the original codebase and Task Master's AI commands as they are, and add ma
 | `standard` | 14: core + `initialize_project`, `analyze_project_complexity`, `expand_all`, `add_subtask`, `remove_task`, `add_task`, `complexity_report` | 16: new core (11) + `initialize_project`, `analyze_project_complexity`, `expand_all`, `remove_task`, `complexity_report` |
 | `all` | 44 | 46 (adds `edit_task`, `edit_subtask`) |
 
+## Status
+
+All four phases are implemented on branch `claude/task-master-local-ai-5avryh`.
+
 ## Phases
 
 ### Phase 1: Core editing logic in `@tm/core`

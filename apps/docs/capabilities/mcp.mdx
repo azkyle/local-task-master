@@ -20,7 +20,7 @@ To optimize LLM context usage, you can control which Task Master MCP tools are l
 ### Configuration Modes
 
 #### Core Tools (Default, Lean Mode)
-Loads only 7 essential tools for daily development. Ideal for minimal context usage.
+Loads 11 essential tools for daily development, including manual (no-AI) task creation and editing. Ideal for minimal context usage.
 
 **Core tools included:**
 - `get_tasks` - List all tasks
@@ -30,6 +30,10 @@ Loads only 7 essential tools for daily development. Ideal for minimal context us
 - `update_subtask` - Add implementation notes
 - `parse_prd` - Generate tasks from PRD
 - `expand_task` - Break down tasks into subtasks
+- `add_task` - Create new tasks
+- `add_subtask` - Add subtasks manually
+- `edit_task` - Edit a task's fields exactly as written (no AI)
+- `edit_subtask` - Edit a subtask's fields exactly as written (no AI)
 
 ```json
 {
@@ -49,16 +53,13 @@ Loads only 7 essential tools for daily development. Ideal for minimal context us
 You can also use `"lean"` as an alias for `"core"`. If `TASK_MASTER_TOOLS` is not set, core tools are loaded by default.
 
 #### Standard Tools
-Loads 15 commonly used tools. Balances functionality with context efficiency.
+Loads 16 commonly used tools. Balances functionality with context efficiency.
 
 **Standard tools include all core tools plus:**
 - `initialize_project` - Set up new projects
 - `analyze_project_complexity` - Analyze task complexity
 - `expand_all` - Expand all eligible tasks
-- `add_subtask` - Add subtasks manually
 - `remove_task` - Remove tasks
-- `generate` - Generate task markdown files
-- `add_task` - Create new tasks
 - `complexity_report` - View complexity analysis
 
 ```json
@@ -95,7 +96,7 @@ Specify exactly which tools to load using a comma-separated list. Tool names are
 ```
 
 #### All Tools
-Loads all 36 available tools. Use when you need full Task Master functionality.
+Loads all 46 available tools. Use when you need full Task Master functionality.
 
 ```json
 {
@@ -127,8 +128,8 @@ When the MCP server starts, it logs which tools were loaded:
 Task Master MCP Server starting...
 Tool mode configuration: standard
 Loading standard tools
-Registering 15 MCP tools (mode: standard)
-Successfully registered 15/15 tools
+Registering 16 MCP tools (mode: standard)
+Successfully registered 16/16 tools
 ```
 
 ## Tool Categories
@@ -143,6 +144,8 @@ The MCP tools can be categorized in the same way as the core functionalities:
 -   **`remove_subtask`**: Removes a subtask from its parent.
 -   **`update_task`**: Updates a single task.
 -   **`update_subtask`**: Appends information to a subtask.
+-   **`edit_task`**: Edits a task's fields exactly as written, without AI.
+-   **`edit_subtask`**: Edits a subtask's fields exactly as written, without AI.
 -   **`update`**: Updates multiple tasks.
 -   **`move_task`**: Moves a task or subtask.
 -   **`clear_subtasks`**: Clears all subtasks from one or more tasks.

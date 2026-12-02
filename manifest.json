@@ -51,7 +51,7 @@
 		"task_master_tools": {
 			"type": "string",
 			"title": "Tool Set",
-			"description": "Which tools to enable: core (7 tools), standard (15 tools), or all (44 tools)",
+			"description": "Which tools to enable: core (11 tools), standard (16 tools), or all (46 tools)",
 			"required": false,
 			"default": "core"
 		}

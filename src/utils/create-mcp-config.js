@@ -42,8 +42,8 @@ export function setupMCPConfiguration(projectRoot, mcpConfigPath) {
 	log('info', `Setting up MCP configuration at ${mcpPath}...`);
 
 	// New MCP config to be added - references the installed package
-	// TASK_MASTER_TOOLS: "core" loads essential daily workflow tools (7 tools, default)
-	// Options: "core" (7 essential tools), "standard" (14 common tools), "all" (44+ tools)
+	// TASK_MASTER_TOOLS: "core" loads essential daily workflow tools (11 tools, default)
+	// Options: "core" (11 essential tools), "standard" (16 common tools), "all" (46+ tools)
 	// See agent rules for tool tier details and how to upgrade if needed
 	const newMCPServer = {
 		'task-master-ai': {

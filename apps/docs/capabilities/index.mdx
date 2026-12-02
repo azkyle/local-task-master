@@ -50,6 +50,13 @@ The CLI is organized into a series of commands, each with its own set of options
 -   **`update-subtask`**: Appends information to a subtask.
     -   `--id <subtaskId>`: The ID of the subtask to update (in the format `parentId.subtaskId`).
     -   `--prompt <prompt>`: The information to append to the subtask.
+-   **`edit-task`**: Manually edits a task exactly as written, without AI.
+    -   `--id <taskId>`: The ID of the task to edit.
+    -   `--title`, `--description`, `--details`, `--test-strategy`, `--priority`, `--dependencies`: Replace that field.
+    -   `--append-details <text>`: Appends a timestamped note to the details.
+-   **`edit-subtask`**: Manually edits a subtask exactly as written, without AI.
+    -   `--id <subtaskId>`: The ID of the subtask to edit (in the format `parentId.subtaskId`).
+    -   Takes the same field options as `edit-task`.
 -   **`move`**: Moves a task or subtask.
     -   `--from <sourceId>`: The ID of the task or subtask to move.
     -   `--to <destinationId>`: The destination ID.
