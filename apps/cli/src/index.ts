@@ -31,6 +31,8 @@ export * from './utils/index.js';
 // Import via: import { ui } from '@tm/cli'; ui.displayBanner();
 export * as ui from './ui/index.js';
 
+export { runInteractiveSetup } from './commands/models/index.js';
+
 // Re-export commonly used types from tm-core
 export type {
 	Task,

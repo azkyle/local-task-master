@@ -31,6 +31,8 @@ export { fixDependencies } from './fix-dependencies.js';
 export { validateDependencies } from './validate-dependencies.js';
 
 // Configuration
+export { setupModels } from './setup-models.js';
+export { viewModels } from './view-models.js';
 export { installTaskmaster } from './install-taskmaster.js';
 export { quickInstallTaskmaster } from './quick-install-taskmaster.js';
 

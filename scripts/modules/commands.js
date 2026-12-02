@@ -17,7 +17,8 @@ import {
 	displayUpgradeNotification,
 	performAutoUpdate,
 	registerAllCommands,
-	restartWithNewVersion
+	restartWithNewVersion,
+	runInteractiveSetup
 } from '@tm/cli';
 import { findProjectRoot, log, readJSON } from './utils.js';
 
@@ -47,6 +48,13 @@ import {
 import { moveTasksBetweenTags } from './task-manager/move-task.js';
 
 import {
+	getApiKeyStatusReport,
+	getAvailableModelsList,
+	getModelConfiguration,
+	setModel
+} from './task-manager/models.js';
+
+import {
 	copyTag,
 	createTag,
 	deleteTag,
@@ -71,6 +79,7 @@ import {
 	getDebugFlag,
 	getDefaultNumTasks,
 	getOperatingMode,
+	isApiKeySet,
 	isConfigFilePresent,
 	setSuppressConfigWarnings
 } from './config-manager.js';
@@ -82,7 +91,12 @@ import {
 	displayWarning
 } from './error-formatter.js';
 
-import { AuthDomain, AuthManager, createTmCore } from '@tm/core';
+import {
+	AuthDomain,
+	AuthManager,
+	CUSTOM_PROVIDERS,
+	createTmCore
+} from '@tm/core';
 
 import {
 	COMPLEXITY_REPORT_FILE,
@@ -102,6 +116,8 @@ import {
 } from '../../src/utils/profiles.js';
 import {
 	confirmTaskOverwrite,
+	displayApiKeyStatus,
+	displayAvailableModels,
 	displayBanner,
 	displayComplexityReport,
 	displayCrossTagDependencyError,
@@ -109,6 +125,7 @@ import {
 	displayDependencyValidationHints,
 	displayHelp,
 	displayInvalidTagCombinationError,
+	displayModelConfiguration,
 	displaySubtaskMoveError,
 	displayTaggedTasksFYI,
 	getStatusWithColor,
@@ -1306,6 +1323,24 @@ function registerCommands(programInstance) {
 					console.log(chalk.blue(`Tasks file: ${tasksPath}`));
 				}
 
+				if (useResearch) {
+					// Verify Perplexity API key exists if using research
+					if (!isApiKeySet('perplexity')) {
+						console.log(
+							chalk.yellow(
+								'Warning: PERPLEXITY_API_KEY environment variable is missing. Research-backed updates will not be available.'
+							)
+						);
+						console.log(
+							chalk.yellow('Falling back to Claude AI for task update.')
+						);
+					} else {
+						console.log(
+							chalk.blue('Using Perplexity AI for research-backed task update')
+						);
+					}
+				}
+
 				// Force append mode when connected to Hamster
 				const shouldAppend = isConnectedToHamster()
 					? true
@@ -1453,6 +1488,26 @@ function registerCommands(programInstance) {
 				// Only show tasks file path for local storage
 				if (!isConnectedToHamster()) {
 					console.log(chalk.blue(`Tasks file: ${tasksPath}`));
+				}
+
+				if (useResearch) {
+					// Verify Perplexity API key exists if using research
+					if (!isApiKeySet('perplexity')) {
+						console.log(
+							chalk.yellow(
+								'Warning: PERPLEXITY_API_KEY environment variable is missing. Research-backed updates will not be available.'
+							)
+						);
+						console.log(
+							chalk.yellow('Falling back to Claude AI for subtask update.')
+						);
+					} else {
+						console.log(
+							chalk.blue(
+								'Using Perplexity AI for research-backed subtask update'
+							)
+						);
+					}
 				}
 
 				const result = await updateSubtaskById(
@@ -3537,6 +3592,327 @@ ${result.result}
 				);
 				process.exit(1);
 			}
+		});
+
+	// models command
+	programInstance
+		.command('models')
+		.description('Manage AI model configurations')
+		.option(
+			'--set-main <model_id>',
+			'Set the primary model for task generation/updates'
+		)
+		.option(
+			'--set-research <model_id>',
+			'Set the model for research-backed operations'
+		)
+		.option(
+			'--set-fallback <model_id>',
+			'Set the model to use if the primary fails'
+		)
+		.option('--setup', 'Run interactive setup to configure models')
+		.option(
+			'--openrouter',
+			'Allow setting a custom OpenRouter model ID (use with --set-*) '
+		)
+		.option(
+			'--ollama',
+			'Allow setting a custom Ollama model ID (use with --set-*) '
+		)
+		.option(
+			'--bedrock',
+			'Allow setting a custom Bedrock model ID (use with --set-*) '
+		)
+		.option(
+			'--claude-code',
+			'Allow setting a Claude Code model ID (use with --set-*)'
+		)
+		.option(
+			'--azure',
+			'Allow setting a custom Azure OpenAI model ID (use with --set-*) '
+		)
+		.option(
+			'--vertex',
+			'Allow setting a custom Vertex AI model ID (use with --set-*) '
+		)
+		.option(
+			'--gemini-cli',
+			'Allow setting a Gemini CLI model ID (use with --set-*)'
+		)
+		.option(
+			'--codex-cli',
+			'Allow setting a Codex CLI model ID (use with --set-*)'
+		)
+		.option(
+			'--lmstudio',
+			'Allow setting a custom LM Studio model ID (use with --set-*)'
+		)
+		.option(
+			'--openai-compatible',
+			'Allow setting a custom OpenAI-compatible model ID (use with --set-*)'
+		)
+		.option(
+			'--baseURL <url>',
+			'Custom base URL for openai-compatible, lmstudio, or ollama providers (e.g., http://localhost:8000/v1)'
+		)
+		.addHelpText(
+			'after',
+			`
+Examples:
+  $ task-master models                              # View current configuration
+  $ task-master models --set-main gpt-4o             # Set main model (provider inferred)
+  $ task-master models --set-research sonar-pro       # Set research model
+  $ task-master models --set-fallback claude-3-5-sonnet-20241022 # Set fallback
+  $ task-master models --set-main my-custom-model --ollama  # Set custom Ollama model for main role
+  $ task-master models --set-main anthropic.claude-3-sonnet-20240229-v1:0 --bedrock # Set custom Bedrock model for main role
+  $ task-master models --set-main some/other-model --openrouter # Set custom OpenRouter model for main role
+  $ task-master models --set-main sonnet --claude-code           # Set Claude Code model for main role
+  $ task-master models --set-main gpt-4o --azure # Set custom Azure OpenAI model for main role
+  $ task-master models --set-main claude-3-5-sonnet@20241022 --vertex # Set custom Vertex AI model for main role
+  $ task-master models --set-main gemini-2.5-pro --gemini-cli # Set Gemini CLI model for main role
+  $ task-master models --set-main gpt-5-codex --codex-cli     # Set Codex CLI model for main role
+  $ task-master models --set-main qwen3-vl-4b --lmstudio      # Set LM Studio model for main role (defaults to http://localhost:1234/v1)
+  $ task-master models --set-main qwen3-vl-4b --lmstudio --baseURL http://localhost:8000/v1 # Set LM Studio model with custom base URL
+  $ task-master models --set-main my-model --openai-compatible --baseURL http://localhost:8000/v1 # Set custom OpenAI-compatible model with custom endpoint
+  $ task-master models --setup                            # Run interactive setup`
+		)
+		.action(async (options) => {
+			// Initialize TaskMaster
+			const taskMaster = initTaskMaster({
+				tasksPath: options.file || false
+			});
+
+			const projectRoot = taskMaster.getProjectRoot();
+
+			// Validate flags: cannot use multiple provider flags simultaneously
+			const providerFlags = [
+				options.openrouter,
+				options.ollama,
+				options.bedrock,
+				options.claudeCode,
+				options.geminiCli,
+				options.codexCli,
+				options.lmstudio,
+				options.openaiCompatible
+			].filter(Boolean).length;
+			if (providerFlags > 1) {
+				console.error(
+					chalk.red(
+						'Error: Cannot use multiple provider flags (--openrouter, --ollama, --bedrock, --claude-code, --gemini-cli, --codex-cli, --lmstudio, --openai-compatible) simultaneously.'
+					)
+				);
+				process.exit(1);
+			}
+
+			// Determine the primary action based on flags
+			const isSetup = options.setup;
+			const isSetOperation =
+				options.setMain || options.setResearch || options.setFallback;
+
+			// --- Execute Action ---
+
+			if (isSetup) {
+				// Action 1: Run Interactive Setup
+				console.log(chalk.blue('Starting interactive model setup...')); // Added feedback
+				try {
+					await runInteractiveSetup(taskMaster.getProjectRoot());
+					// runInteractiveSetup logs its own completion/error messages
+				} catch (setupError) {
+					console.error(
+						chalk.red('\\nInteractive setup failed unexpectedly:'),
+						setupError.message
+					);
+				}
+				// --- IMPORTANT: Exit after setup ---
+				return; // Stop execution here
+			}
+
+			if (isSetOperation) {
+				// Action 2: Perform Direct Set Operations
+				let updateOccurred = false; // Track if any update actually happened
+
+				if (options.setMain) {
+					const result = await setModel('main', options.setMain, {
+						projectRoot,
+						providerHint: options.openrouter
+							? 'openrouter'
+							: options.ollama
+								? 'ollama'
+								: options.bedrock
+									? 'bedrock'
+									: options.claudeCode
+										? 'claude-code'
+										: options.geminiCli
+											? 'gemini-cli'
+											: options.codexCli
+												? 'codex-cli'
+												: options.lmstudio
+													? 'lmstudio'
+													: options.openaiCompatible
+														? 'openai-compatible'
+														: undefined,
+						baseURL: options.baseURL
+					});
+					if (result.success) {
+						console.log(chalk.green(`✅ ${result.data.message}`));
+						if (result.data.warning)
+							console.log(chalk.yellow(result.data.warning));
+						updateOccurred = true;
+					} else {
+						console.error(
+							chalk.red(`❌ Error setting main model: ${result.error.message}`)
+						);
+					}
+				}
+				if (options.setResearch) {
+					const result = await setModel('research', options.setResearch, {
+						projectRoot,
+						providerHint: options.openrouter
+							? 'openrouter'
+							: options.ollama
+								? 'ollama'
+								: options.bedrock
+									? 'bedrock'
+									: options.claudeCode
+										? 'claude-code'
+										: options.geminiCli
+											? 'gemini-cli'
+											: options.codexCli
+												? 'codex-cli'
+												: options.lmstudio
+													? 'lmstudio'
+													: options.openaiCompatible
+														? 'openai-compatible'
+														: undefined,
+						baseURL: options.baseURL
+					});
+					if (result.success) {
+						console.log(chalk.green(`✅ ${result.data.message}`));
+						if (result.data.warning)
+							console.log(chalk.yellow(result.data.warning));
+						updateOccurred = true;
+					} else {
+						console.error(
+							chalk.red(
+								`❌ Error setting research model: ${result.error.message}`
+							)
+						);
+					}
+				}
+				if (options.setFallback) {
+					const result = await setModel('fallback', options.setFallback, {
+						projectRoot,
+						providerHint: options.openrouter
+							? 'openrouter'
+							: options.ollama
+								? 'ollama'
+								: options.bedrock
+									? 'bedrock'
+									: options.claudeCode
+										? 'claude-code'
+										: options.geminiCli
+											? 'gemini-cli'
+											: options.codexCli
+												? 'codex-cli'
+												: options.lmstudio
+													? 'lmstudio'
+													: options.openaiCompatible
+														? 'openai-compatible'
+														: undefined,
+						baseURL: options.baseURL
+					});
+					if (result.success) {
+						console.log(chalk.green(`✅ ${result.data.message}`));
+						if (result.data.warning)
+							console.log(chalk.yellow(result.data.warning));
+						updateOccurred = true;
+					} else {
+						console.error(
+							chalk.red(
+								`❌ Error setting fallback model: ${result.error.message}`
+							)
+						);
+					}
+				}
+
+				// Optional: Add a final confirmation if any update occurred
+				if (updateOccurred) {
+					console.log(chalk.blue('\nModel configuration updated.'));
+				} else {
+					console.log(
+						chalk.yellow(
+							'\nNo model configuration changes were made (or errors occurred).'
+						)
+					);
+				}
+
+				// --- IMPORTANT: Exit after set operations ---
+				return; // Stop execution here
+			}
+
+			// Action 3: Display Full Status (Only runs if no setup and no set flags)
+			console.log(chalk.blue('Fetching current model configuration...')); // Added feedback
+			const configResult = await getModelConfiguration({ projectRoot });
+			const availableResult = await getAvailableModelsList({ projectRoot });
+			const apiKeyStatusResult = await getApiKeyStatusReport({ projectRoot });
+
+			// 1. Display Active Models
+			if (!configResult.success) {
+				console.error(
+					chalk.red(
+						`❌ Error fetching configuration: ${configResult.error.message}`
+					)
+				);
+			} else {
+				displayModelConfiguration(
+					configResult.data,
+					availableResult.data?.models || []
+				);
+			}
+
+			// 2. Display API Key Status
+			if (apiKeyStatusResult.success) {
+				displayApiKeyStatus(apiKeyStatusResult.data.report);
+			} else {
+				console.error(
+					chalk.yellow(
+						`⚠️ Warning: Could not display API Key status: ${apiKeyStatusResult.error.message}`
+					)
+				);
+			}
+
+			// 3. Display Other Available Models (Filtered)
+			if (availableResult.success) {
+				const activeIds = configResult.success
+					? [
+							configResult.data.activeModels.main.modelId,
+							configResult.data.activeModels.research.modelId,
+							configResult.data.activeModels.fallback?.modelId
+						].filter(Boolean)
+					: [];
+				const displayableAvailable = availableResult.data.models.filter(
+					(m) => !activeIds.includes(m.modelId) && !m.modelId.startsWith('[')
+				);
+				displayAvailableModels(displayableAvailable);
+			} else {
+				console.error(
+					chalk.yellow(
+						`⚠️ Warning: Could not display available models: ${availableResult.error.message}`
+					)
+				);
+			}
+
+			// 4. Conditional Hint if Config File is Missing
+			const configExists = isConfigFilePresent(projectRoot);
+			if (!configExists) {
+				console.log(
+					chalk.yellow(
+						"\\nHint: Run 'task-master models --setup' to create or update your configuration."
+					)
+				);
+			}
+			// --- IMPORTANT: Exit after displaying status ---
+			return; // Stop execution here
 		});
 
 	// response-language command

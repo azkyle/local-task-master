@@ -20,6 +20,7 @@ import { expandTaskDirect } from './direct-functions/expand-task.js';
 import { fixDependenciesDirect } from './direct-functions/fix-dependencies.js';
 import { initializeProjectDirect } from './direct-functions/initialize-project.js';
 import { listTagsDirect } from './direct-functions/list-tags.js';
+import { modelsDirect } from './direct-functions/models.js';
 import { moveTaskCrossTagDirect } from './direct-functions/move-task-cross-tag.js';
 import { moveTaskDirect } from './direct-functions/move-task.js';
 import { nextTaskDirect } from './direct-functions/next-task.js';
@@ -64,6 +65,7 @@ export const directFunctions = new Map([
 	['addDependencyDirect', addDependencyDirect],
 	['removeTaskDirect', removeTaskDirect],
 	['initializeProjectDirect', initializeProjectDirect],
+	['modelsDirect', modelsDirect],
 	['moveTaskDirect', moveTaskDirect],
 	['moveTaskCrossTagDirect', moveTaskCrossTagDirect],
 	['researchDirect', researchDirect],
@@ -100,6 +102,7 @@ export {
 	addDependencyDirect,
 	removeTaskDirect,
 	initializeProjectDirect,
+	modelsDirect,
 	moveTaskDirect,
 	moveTaskCrossTagDirect,
 	researchDirect,

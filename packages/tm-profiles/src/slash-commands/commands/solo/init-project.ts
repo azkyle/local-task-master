@@ -50,8 +50,10 @@ Based on arguments:
 
 After successful init:
 1. Show project structure created
-2. Suggest next steps:
+2. Verify AI models configured
+3. Suggest next steps:
    - Parse PRD if available
+   - Configure AI providers
    - Set up git hooks
    - Create first tasks
 

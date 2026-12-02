@@ -60,7 +60,22 @@ This command helps you get Task Master set up globally on your system.
    task-master init
    \`\`\`
 
-6. **Quick Test**
+6. **Configure AI Provider**
+   Ensure you have at least one AI provider API key set:
+   \`\`\`bash
+   # Check current configuration
+   task-master models --status
+
+   # If no API keys found, guide setup
+   echo "You'll need at least one API key:"
+   echo "- ANTHROPIC_API_KEY for Claude"
+   echo "- OPENAI_API_KEY for GPT models"
+   echo "- PERPLEXITY_API_KEY for research"
+   echo ""
+   echo "Set them in your shell profile or .env file"
+   \`\`\`
+
+7. **Quick Test**
    \`\`\`bash
    # Create a test PRD
    echo "Build a simple hello world API" > test-prd.txt
@@ -113,6 +128,7 @@ Try: /taskmaster:init your-prd.md
 
 After installation:
 1. Run \`/taskmaster:status\` to verify setup
-2. Start using Task Master commands!`,
+2. Configure AI providers with \`/taskmaster:setup-models\`
+3. Start using Task Master commands!`,
 	mode: 'solo'
 });

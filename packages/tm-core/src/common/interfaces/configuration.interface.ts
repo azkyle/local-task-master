@@ -21,6 +21,34 @@ export type CommitType =
 	| 'chore';
 
 /**
+ * Model configuration for different AI roles
+ */
+export interface ModelConfig {
+	/** Primary model for task generation and updates */
+	main: string;
+	/** Research model for enhanced task analysis (optional) */
+	research?: string;
+	/** Fallback model when primary fails */
+	fallback: string;
+}
+
+/**
+ * AI provider configuration
+ */
+export interface ProviderConfig {
+	/** Provider name (e.g., 'anthropic', 'openai', 'perplexity') */
+	name: string;
+	/** API key for the provider */
+	apiKey?: string;
+	/** Base URL override */
+	baseUrl?: string;
+	/** Custom configuration options */
+	options?: Record<string, unknown>;
+	/** Whether this provider is enabled */
+	enabled?: boolean;
+}
+
+/**
  * Task generation and management settings
  */
 export interface TaskSettings {
@@ -281,6 +309,18 @@ export interface IConfiguration {
 	/** Project root path */
 	projectPath: string;
 
+	/** Current AI provider name */
+	aiProvider: string;
+
+	/** API keys for different providers */
+	apiKeys: Record<string, string>;
+
+	/** Model configuration for different roles */
+	models: ModelConfig;
+
+	/** Provider configurations */
+	providers: Record<string, ProviderConfig>;
+
 	/** Task management settings */
 	tasks: TaskSettings;
 
@@ -477,6 +517,10 @@ export interface IConfigurationManager {
  * Constants for default configuration values
  */
 export const DEFAULT_CONFIG_VALUES = {
+	MODELS: {
+		MAIN: 'claude-sonnet-4-20250514',
+		FALLBACK: 'claude-3-7-sonnet-20250219'
+	},
 	TASKS: {
 		DEFAULT_PRIORITY: 'medium' as TaskPriority,
 		DEFAULT_COMPLEXITY: 'moderate' as TaskComplexity,

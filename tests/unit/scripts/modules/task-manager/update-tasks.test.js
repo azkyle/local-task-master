@@ -67,6 +67,17 @@ jest.unstable_mockModule(
 	})
 );
 
+jest.unstable_mockModule(
+	'../../../../../scripts/modules/task-manager/models.js',
+	() => ({
+		getModelConfiguration: jest.fn(() => ({
+			model: 'mock-model',
+			maxTokens: 4000,
+			temperature: 0.7
+		}))
+	})
+);
+
 // Import the mocked modules
 const { readJSON, writeJSON, log } = await import(
 	'../../../../../scripts/modules/utils.js'

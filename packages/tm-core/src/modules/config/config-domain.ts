@@ -32,6 +32,13 @@ export class ConfigDomain {
 	}
 
 	/**
+	 * Get model configuration
+	 */
+	getModelConfig() {
+		return this.configManager.getModelConfig();
+	}
+
+	/**
 	 * Get response language
 	 */
 	getResponseLanguage(): string {

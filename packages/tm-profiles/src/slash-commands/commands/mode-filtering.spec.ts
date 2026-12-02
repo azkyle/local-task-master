@@ -228,6 +228,8 @@ describe('Mode-based Command Filtering', () => {
 				'remove-dependency',
 				'fix-dependencies',
 				'validate-dependencies',
+				'setup-models',
+				'view-models',
 				'install-taskmaster',
 				'quick-install-taskmaster',
 				'to-review',

@@ -26,6 +26,11 @@ describe('ConfigLoader', () => {
 		it('should return default configuration values', () => {
 			const config = configLoader.getDefaultConfig();
 
+			expect(config.models).toEqual({
+				main: DEFAULT_CONFIG_VALUES.MODELS.MAIN,
+				fallback: DEFAULT_CONFIG_VALUES.MODELS.FALLBACK
+			});
+
 			expect(config.storage).toEqual({
 				type: DEFAULT_CONFIG_VALUES.STORAGE.TYPE,
 				encoding: DEFAULT_CONFIG_VALUES.STORAGE.ENCODING,

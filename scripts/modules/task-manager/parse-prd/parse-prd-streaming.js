@@ -10,7 +10,12 @@ import {
 	generateObjectService,
 	streamObjectService
 } from '../../ai-services-unified.js';
-import { getDefaultPriority } from '../../config-manager.js';
+import {
+	getDefaultPriority,
+	getMainModelId,
+	getParametersForRole,
+	getResearchModelId
+} from '../../config-manager.js';
 import { LoggingConfig, prdResponseSchema } from './parse-prd-config.js';
 import { estimateTokens, reportTaskProgress } from './parse-prd-helpers.js';
 
@@ -228,6 +233,11 @@ async function setupProgressTracking(config, numTasks) {
 			append: config.append
 		});
 
+		const modelId = config.research ? getResearchModelId() : getMainModelId();
+		const parameters = getParametersForRole(
+			config.research ? 'research' : 'main'
+		);
+
 		displayParsePrdStart({
 			prdFilePath: config.prdPath,
 			outputPath: config.tasksPath,
@@ -237,8 +247,8 @@ async function setupProgressTracking(config, numTasks) {
 			force: config.force,
 			existingTasks: [],
 			nextId: 1,
-			model: 'External agent',
-			temperature: undefined
+			model: modelId || 'Default',
+			temperature: parameters?.temperature || 0.7
 		});
 
 		progressTracker.start();

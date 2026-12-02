@@ -33,6 +33,7 @@ import {
 	getRulesProfile
 } from '../src/utils/rule-transformer.js';
 import { warmGradient } from './modules/ui.js';
+import { updateConfigMaxTokens } from './modules/update-config-tokens.js';
 import { isSilentMode } from './modules/utils.js';
 import { insideGitWorkTree } from './modules/utils/git-utils.js';
 
@@ -910,7 +911,13 @@ async function createProjectStructure(
 		}
 	);
 
+	// Update config.json with correct maxTokens values from supported-models.json
 	const configPath = path.join(targetDir, TASKMASTER_CONFIG_FILE);
+	if (updateConfigMaxTokens(configPath)) {
+		log('debug', 'Updated config with correct maxTokens values');
+	} else {
+		log('debug', 'Could not update maxTokens in config');
+	}
 
 	// Update config.json with storage configuration
 	updateStorageConfig(configPath, selectedStorage, authCredentials);
@@ -1067,10 +1074,39 @@ async function createProjectStructure(
 	}
 	// =====================================
 
-	// === Hamster cloud notice ===
-	// AI work is done by your external agent (Claude Code, Antigravity, ...),
-	// so there is no local model setup step.
-	if (selectedStorage === 'cloud' && !dryRun) {
+	// === Add Model Configuration Step ===
+	// Only configure models for local storage (need API keys for direct AI usage)
+	// Cloud storage (Hamster) manages AI models on the backend - no API keys or extra costs needed
+	if (
+		!isSilentMode() &&
+		!dryRun &&
+		!options?.yes &&
+		selectedStorage === 'local'
+	) {
+		console.log(
+			boxen(chalk.cyan('Configuring AI Models...'), {
+				padding: 0.5,
+				margin: { top: 1, bottom: 0.5 },
+				borderStyle: 'round',
+				borderColor: 'cyan',
+				width: BOX_WIDTH
+			})
+		);
+		log(
+			'info',
+			'Running interactive model setup. Please select your preferred AI models.'
+		);
+		try {
+			execSync('npx task-master models --setup', {
+				stdio: 'inherit',
+				cwd: targetDir
+			});
+			log('success', 'AI Models configured.');
+		} catch (error) {
+			log('error', 'Failed to configure AI models:', error.message);
+			log('warn', 'You may need to run "task-master models --setup" manually.');
+		}
+	} else if (selectedStorage === 'cloud' && !dryRun) {
 		console.log(
 			boxen(
 				chalk.green.bold('✓ AI Models Managed by Hamster - go ham!\n\n') +
@@ -1086,6 +1122,20 @@ async function createProjectStructure(
 					width: BOX_WIDTH
 				}
 			)
+		);
+	} else if (isSilentMode() && !dryRun) {
+		log('info', 'Skipping interactive model setup in silent (MCP) mode.');
+		log(
+			'warn',
+			'Please configure AI models using "task-master models --set-..." or the "models" MCP tool.'
+		);
+	} else if (dryRun) {
+		log('info', 'DRY RUN: Skipping interactive model setup.');
+	} else if (options?.yes) {
+		log('info', 'Skipping interactive model setup due to --yes flag.');
+		log(
+			'info',
+			'Default AI models will be used. You can configure different models later using "task-master models --setup" or "task-master models --set-..." commands.'
 		);
 	}
 	// ====================================
@@ -1186,9 +1236,9 @@ async function createProjectStructure(
 		} else {
 			// Local-specific getting started
 			gettingStartedMessage = `${chalk.cyan.bold('Things you should do next:')}\n\n${chalk.white('1. ')}${chalk.yellow(
-				'Open the project in your AI agent (Claude Code, Antigravity, ...)'
-			)}\n${chalk.white('   └─ ')}${chalk.dim(
-				'Your agent does the AI work; no API keys or model setup needed'
+				'Configure AI models and add API keys to `.env`'
+			)}\n${chalk.white('   ├─ ')}${chalk.dim('Models: Use ')}${chalk.cyan('task-master models')}${chalk.dim(' commands')}\n${chalk.white('   └─ ')}${chalk.dim(
+				'Keys: Add provider API keys to .env (or .cursor/mcp.json)'
 			)}\n${chalk.white('2. ')}${chalk.yellow(
 				'Discuss your idea with AI and create a PRD'
 			)}\n${chalk.white('   ├─ ')}${chalk.dim('Simple projects: Use ')}${chalk.cyan('example_prd.txt')}${chalk.dim(' template')}\n${chalk.white('   └─ ')}${chalk.dim('Complex systems: Use ')}${chalk.cyan('example_prd_rpg.txt')}${chalk.dim(' template')}\n${chalk.white('3. ')}${chalk.yellow(
