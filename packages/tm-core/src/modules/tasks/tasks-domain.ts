@@ -35,7 +35,11 @@ import type {
 	PreflightResult
 } from './services/preflight-checker.service.js';
 import type { TaskValidationResult } from './services/task-loader.service.js';
-import type { TaskEditInput, TaskEditResult } from './services/task-edit.js';
+import type {
+	TaskEditInput,
+	TaskEditOptions,
+	TaskEditResult
+} from './services/task-edit.js';
 import type { ExpandTaskResult } from '../integration/services/task-expansion.service.js';
 import type {
 	WatchEvent,
@@ -213,13 +217,15 @@ export class TasksDomain {
 	 * @param edits - Fields to change: title, description, details, testStrategy,
 	 *   priority, dependencies, appendDetails
 	 * @param tag - Optional tag context
+	 * @param options - Optional: `target` requires a task ID or a subtask ID
 	 */
 	async edit(
 		taskId: string | number,
 		edits: TaskEditInput,
-		tag?: string
+		tag?: string,
+		options?: TaskEditOptions
 	): Promise<TaskEditResult> {
-		return this.taskService.editTask(taskId, edits, tag);
+		return this.taskService.editTask(taskId, edits, tag, options);
 	}
 
 	/**

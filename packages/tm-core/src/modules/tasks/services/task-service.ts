@@ -19,6 +19,7 @@ import type { ExpandTaskResult } from '../../integration/services/task-expansion
 import {
 	planTaskEdit,
 	type TaskEditInput,
+	type TaskEditOptions,
 	type TaskEditResult
 } from './task-edit.js';
 
@@ -590,7 +591,8 @@ export class TaskService {
 	async editTask(
 		taskId: string | number,
 		edits: TaskEditInput,
-		tag?: string
+		tag?: string,
+		options: TaskEditOptions = {}
 	): Promise<TaskEditResult> {
 		if (!this.initialized) {
 			await this.initialize();
@@ -600,7 +602,13 @@ export class TaskService {
 		const taskIdStr = String(taskId).trim();
 
 		const tasks = await this.storage.loadTasks(activeTag);
-		const plan = planTaskEdit(tasks, taskIdStr, edits);
+		const plan = planTaskEdit(
+			tasks,
+			taskIdStr,
+			edits,
+			new Date(),
+			options.target
+		);
 
 		await this.updateTask(taskIdStr, plan.updates, activeTag);
 

@@ -16,12 +16,12 @@ import {
 
 describe('tool-registry', () => {
 	describe('tool tier structure', () => {
-		it('should have exactly 7 core tools', () => {
-			expect(coreTools.length).toBe(7);
+		it('should have exactly 11 core tools', () => {
+			expect(coreTools.length).toBe(11);
 		});
 
-		it('should have exactly 14 standard tools', () => {
-			expect(standardTools.length).toBe(14);
+		it('should have exactly 16 standard tools', () => {
+			expect(standardTools.length).toBe(16);
 		});
 
 		it('should have standardTools include all coreTools', () => {
@@ -47,9 +47,9 @@ describe('tool-registry', () => {
 	describe('getToolCounts', () => {
 		it('should return correct counts', () => {
 			const counts = getToolCounts();
-			expect(counts.core).toBe(7);
-			expect(counts.standard).toBe(14);
-			expect(counts.total).toBeGreaterThanOrEqual(14);
+			expect(counts.core).toBe(11);
+			expect(counts.standard).toBe(16);
+			expect(counts.total).toBeGreaterThanOrEqual(16);
 		});
 	});
 

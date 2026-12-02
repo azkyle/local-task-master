@@ -349,7 +349,8 @@ describe('Task Master Tool Registration System', () => {
 			const standardReduction =
 				((allToolsCount - standardTools.length) / allToolsCount) * 100;
 
-			expect(coreReduction).toBeGreaterThan(80);
+			// core: 11 of 46 tools (~76% fewer than 'all')
+			expect(coreReduction).toBeGreaterThan(75);
 			expect(standardReduction).toBeGreaterThan(50);
 		});
 

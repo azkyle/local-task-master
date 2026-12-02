@@ -81,7 +81,9 @@ export {
 	formatAppendedNote,
 	type TaskEditField,
 	type TaskEditInput,
-	type TaskEditResult
+	type TaskEditOptions,
+	type TaskEditResult,
+	type TaskEditTarget
 } from './modules/tasks/services/task-edit.js';
 
 export type {

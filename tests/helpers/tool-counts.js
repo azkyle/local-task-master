@@ -13,9 +13,9 @@ import {
  * These serve as the canonical source of truth for expected counts
  */
 export const EXPECTED_TOOL_COUNTS = {
-	core: 7,
-	standard: 14,
-	total: 44
+	core: 11,
+	standard: 16,
+	total: 46
 };
 
 /**
@@ -28,7 +28,11 @@ export const EXPECTED_CORE_TOOLS = [
 	'set_task_status',
 	'update_subtask',
 	'parse_prd',
-	'expand_task'
+	'expand_task',
+	'add_task',
+	'add_subtask',
+	'edit_task',
+	'edit_subtask'
 ];
 
 /**

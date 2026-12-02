@@ -46,6 +46,8 @@ import {
 	registerAutopilotResumeTool,
 	registerAutopilotStartTool,
 	registerAutopilotStatusTool,
+	registerEditSubtaskTool,
+	registerEditTaskTool,
 	registerGenerateTool,
 	registerGetTaskTool,
 	registerGetTasksTool,
@@ -77,6 +79,8 @@ export const toolRegistry = {
 	update: registerUpdateTool,
 	update_task: registerUpdateTaskTool,
 	update_subtask: registerUpdateSubtaskTool,
+	edit_task: registerEditTaskTool,
+	edit_subtask: registerEditSubtaskTool,
 	remove_task: registerRemoveTaskTool,
 	remove_subtask: registerRemoveSubtaskTool,
 	clear_subtasks: registerClearSubtasksTool,
@@ -104,8 +108,9 @@ export const toolRegistry = {
 };
 
 /**
- * Core tools array containing the 7 essential tools for daily development
- * These represent the minimal set needed for basic task management operations
+ * Core tools array containing the 11 essential tools for daily development
+ * These represent the minimal set needed for basic task management operations,
+ * including manual (no-AI) task creation and editing
  */
 export const coreTools = [
 	'get_tasks',
@@ -114,11 +119,15 @@ export const coreTools = [
 	'set_task_status',
 	'update_subtask',
 	'parse_prd',
-	'expand_task'
+	'expand_task',
+	'add_task',
+	'add_subtask',
+	'edit_task',
+	'edit_subtask'
 ];
 
 /**
- * Standard tools array containing the 14 most commonly used tools
+ * Standard tools array containing the 16 most commonly used tools
  * Includes all core tools plus frequently used additional tools
  */
 export const standardTools = [
@@ -126,9 +135,7 @@ export const standardTools = [
 	'initialize_project',
 	'analyze_project_complexity',
 	'expand_all',
-	'add_subtask',
 	'remove_task',
-	'add_task',
 	'complexity_report'
 ];
 

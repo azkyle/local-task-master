@@ -33,12 +33,25 @@ export interface TaskEditInput {
 	/** Replace the priority (low, medium, high, critical) */
 	priority?: string;
 	/**
-	 * Replace the dependency list. An empty list removes all dependencies.
+	 * Replace the dependency list, as a list or a comma-separated string.
+	 * An empty list or empty string removes all dependencies.
 	 * For a subtask, a plain number refers to a sibling subtask (e.g. "2" on 5.4 means 5.2).
 	 */
-	dependencies?: string[];
+	dependencies?: string[] | string;
 	/** Append a timestamped note to the details */
 	appendDetails?: string;
+}
+
+/**
+ * What kind of item an edit is meant for. When set, an ID of the other kind
+ * is rejected (e.g. edit-task given "3.2").
+ */
+export type TaskEditTarget = 'task' | 'subtask';
+
+/** Options for a manual edit */
+export interface TaskEditOptions {
+	/** Require a task ID or a subtask ID */
+	target?: TaskEditTarget;
 }
 
 /** The names of the fields a manual edit can change */
@@ -216,16 +229,30 @@ function resolveDependencies(
  * @param taskId - Task ID ("3") or subtask ID ("3.2")
  * @param edits - The fields to change
  * @param now - Time used for the appended note and updatedAt
+ * @param target - Optionally require a task ID or a subtask ID
  */
 export function planTaskEdit(
 	tasks: Task[],
 	taskId: string,
 	edits: TaskEditInput,
-	now: Date = new Date()
+	now: Date = new Date(),
+	target?: TaskEditTarget
 ): TaskEditPlan {
 	const id = String(taskId).trim();
 	if (!id) {
 		throw validationError('A task ID is required', id);
+	}
+	if (target === 'task' && id.includes('.')) {
+		throw validationError(
+			`${id} is a subtask ID. Use edit-subtask (MCP: edit_subtask) to edit subtasks.`,
+			id
+		);
+	}
+	if (target === 'subtask' && !id.includes('.')) {
+		throw validationError(
+			`${id} is not a subtask ID. Use <parentId>.<subtaskId> (e.g. ${id}.1), or edit-task (MCP: edit_task) to edit a task.`,
+			id
+		);
 	}
 
 	const input = (edits ?? {}) as Record<string, unknown>;
@@ -252,7 +279,7 @@ export function planTaskEdit(
 		);
 	}
 
-	const { task: target, parent } = findTarget(tasks, id);
+	const { task: current, parent } = findTarget(tasks, id);
 	const updates: Partial<Task> = {};
 
 	for (const field of [
@@ -295,14 +322,22 @@ export function planTaskEdit(
 	}
 
 	if (edits.dependencies !== undefined) {
-		if (!Array.isArray(edits.dependencies)) {
+		const deps = edits.dependencies;
+		if (typeof deps !== 'string' && !Array.isArray(deps)) {
 			throw validationError('dependencies must be a list of IDs', id);
 		}
+		const list =
+			typeof deps === 'string'
+				? deps
+						.split(',')
+						.map((dep) => dep.trim())
+						.filter((dep) => dep !== '')
+				: deps;
 		updates.dependencies = resolveDependencies(
 			tasks,
 			id,
 			parent,
-			edits.dependencies
+			list
 		) as string[];
 	}
 
@@ -311,7 +346,7 @@ export function planTaskEdit(
 			throw validationError('The note to append cannot be empty', id);
 		}
 		const base =
-			updates.details !== undefined ? updates.details : target.details || '';
+			updates.details !== undefined ? updates.details : current.details || '';
 		const note = formatAppendedNote(edits.appendDetails, now);
 		updates.details = base ? `${base}\n${note}` : note;
 	}

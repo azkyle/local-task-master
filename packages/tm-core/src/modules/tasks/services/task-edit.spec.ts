@@ -217,6 +217,23 @@ describe('planTaskEdit', () => {
 			expect(plan.updates.dependencies).toEqual([1, 2, '3.1']);
 		});
 
+		it('accepts a comma-separated string', () => {
+			const plan = planTaskEdit(
+				sampleTasks(),
+				'3',
+				{ dependencies: '1, 2 ,2.1' },
+				NOW
+			);
+
+			expect(plan.updates.dependencies).toEqual(['1', '2', '2.1']);
+		});
+
+		it('treats an empty string as removing all dependencies', () => {
+			const plan = planTaskEdit(sampleTasks(), '2', { dependencies: '' }, NOW);
+
+			expect(plan.updates.dependencies).toEqual([]);
+		});
+
 		it('allows an empty list to remove all dependencies', () => {
 			const plan = planTaskEdit(sampleTasks(), '2', { dependencies: [] }, NOW);
 
@@ -302,6 +319,28 @@ describe('planTaskEdit', () => {
 			expect(() =>
 				planTaskEdit(sampleTasks(), id, { title: 'x' }, NOW)
 			).toThrow(message);
+		});
+
+		it('rejects a subtask ID when a task is required', () => {
+			expect(() =>
+				planTaskEdit(sampleTasks(), '2.1', { title: 'x' }, NOW, 'task')
+			).toThrow('Use edit-subtask');
+		});
+
+		it('rejects a task ID when a subtask is required', () => {
+			expect(() =>
+				planTaskEdit(sampleTasks(), '2', { title: 'x' }, NOW, 'subtask')
+			).toThrow('is not a subtask ID');
+		});
+
+		it('accepts matching ID kinds', () => {
+			expect(
+				planTaskEdit(sampleTasks(), '2', { title: 'x' }, NOW, 'task').isSubtask
+			).toBe(false);
+			expect(
+				planTaskEdit(sampleTasks(), '2.1', { title: 'x' }, NOW, 'subtask')
+					.isSubtask
+			).toBe(true);
 		});
 
 		it('throws TaskMasterError', () => {

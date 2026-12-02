@@ -656,6 +656,16 @@ function displayHelp() {
 					desc: 'Append additional information to a subtask'
 				},
 				{
+					name: 'edit-task',
+					args: '<id> [--title=<text>] [--details=<text>] [--append-details=<text>]',
+					desc: 'Manually edit a task exactly as written (no AI)'
+				},
+				{
+					name: 'edit-subtask',
+					args: '<parentId.subtaskId> [--title=<text>] [--details=<text>] ...',
+					desc: 'Manually edit a subtask exactly as written (no AI)'
+				},
+				{
 					name: 'add-task',
 					args: '--prompt="<text>" [--dependencies=<ids>] [--priority=<priority>]',
 					desc: 'Add a new task using AI'
