@@ -121,6 +121,7 @@ async function addSubtask(
 				title: newSubtaskData.title,
 				description: newSubtaskData.description || '',
 				details: newSubtaskData.details || '',
+				testStrategy: newSubtaskData.testStrategy || '',
 				status: newSubtaskData.status || 'pending',
 				dependencies: newSubtaskData.dependencies || [],
 				parentTaskId: parentIdNum

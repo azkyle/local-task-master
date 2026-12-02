@@ -39,6 +39,10 @@ export function registerAddSubtaskTool(server) {
 				.string()
 				.optional()
 				.describe('Implementation details for the new subtask'),
+			testStrategy: z
+				.string()
+				.optional()
+				.describe('Test strategy for the new subtask'),
 			status: z
 				.string()
 				.optional()
@@ -96,6 +100,7 @@ export function registerAddSubtaskTool(server) {
 						title: args.title,
 						description: args.description,
 						details: args.details,
+						testStrategy: args.testStrategy,
 						status: args.status,
 						dependencies: args.dependencies,
 						skipGenerate: args.skipGenerate,

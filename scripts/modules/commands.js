@@ -2474,6 +2474,10 @@ ${result.result}
 			'Implementation details (for manual task creation)'
 		)
 		.option(
+			'--test-strategy <testStrategy>',
+			'Test strategy (for manual task creation)'
+		)
+		.option(
 			'--dependencies <dependencies>',
 			'Comma-separated list of task IDs this task depends on'
 		)
@@ -2806,6 +2810,7 @@ ${result.result}
 		)
 		.option('-d, --description <text>', 'Description for the new subtask')
 		.option('--details <text>', 'Implementation details for the new subtask')
+		.option('--test-strategy <text>', 'Test strategy for the new subtask')
 		.option(
 			'--dependencies <ids>',
 			'Comma-separated list of dependency IDs for the new subtask'
@@ -2880,6 +2885,7 @@ ${result.result}
 						title: options.title,
 						description: options.description || '',
 						details: options.details || '',
+						testStrategy: options.testStrategy || '',
 						status: options.status || 'pending',
 						dependencies: dependencies
 					};

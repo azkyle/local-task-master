@@ -90,6 +90,40 @@ describe('addSubtask function', () => {
 		expect(parentTask.subtasks[0].title).toBe('New Subtask');
 	});
 
+	test('should save the test strategy of a new subtask', async () => {
+		mockUtils.readJSON.mockReturnValueOnce({
+			tasks: [{ id: 1, title: 'Parent Task', subtasks: [] }]
+		});
+
+		const newSubtask = await addSubtask(
+			'tasks.json',
+			'1',
+			null,
+			{ title: 'New Subtask', testStrategy: 'Run the *exact* checks' },
+			false,
+			{}
+		);
+
+		expect(newSubtask.testStrategy).toBe('Run the *exact* checks');
+	});
+
+	test('should default the test strategy of a new subtask to empty', async () => {
+		mockUtils.readJSON.mockReturnValueOnce({
+			tasks: [{ id: 1, title: 'Parent Task', subtasks: [] }]
+		});
+
+		const newSubtask = await addSubtask(
+			'tasks.json',
+			'1',
+			null,
+			{ title: 'New Subtask' },
+			false,
+			{}
+		);
+
+		expect(newSubtask.testStrategy).toBe('');
+	});
+
 	test('should convert an existing task to a subtask', async () => {
 		mockUtils.readJSON.mockReturnValueOnce({
 			tasks: [

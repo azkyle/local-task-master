@@ -17,6 +17,7 @@ import {
  * @param {string} [args.title] - Title for new subtask (when creating a new subtask)
  * @param {string} [args.description] - Description for new subtask
  * @param {string} [args.details] - Implementation details for new subtask
+ * @param {string} [args.testStrategy] - Test strategy for new subtask
  * @param {string} [args.status] - Status for new subtask (default: 'pending')
  * @param {string} [args.dependencies] - Comma-separated list of dependency IDs
  * @param {boolean} [args.skipGenerate] - Skip regenerating task files
@@ -34,6 +35,7 @@ export async function addSubtaskDirect(args, log) {
 		title,
 		description,
 		details,
+		testStrategy,
 		status,
 		dependencies: dependenciesStr,
 		skipGenerate,
@@ -133,6 +135,7 @@ export async function addSubtaskDirect(args, log) {
 				title: title,
 				description: description || '',
 				details: details || '',
+				testStrategy: testStrategy || '',
 				status: status || 'pending',
 				dependencies: dependencies
 			};
