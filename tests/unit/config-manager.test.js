@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { jest } from '@jest/globals';
 
 // Mock modules first before any imports
@@ -62,31 +61,6 @@ jest.mock('../../src/utils/path-utils.js', () => ({
 	resolveComplexityReportOutputPath: jest.fn(() => '/mock/report.json')
 }));
 
-// --- Read REAL supported-models.json data BEFORE mocks ---
-const __filename = fileURLToPath(import.meta.url); // Get current file path
-const __dirname = path.dirname(__filename); // Get current directory
-const realSupportedModelsPath = path.resolve(
-	__dirname,
-	'../../scripts/modules/supported-models.json'
-);
-let REAL_SUPPORTED_MODELS_CONTENT;
-let REAL_SUPPORTED_MODELS_DATA;
-try {
-	REAL_SUPPORTED_MODELS_CONTENT = fs.readFileSync(
-		realSupportedModelsPath,
-		'utf-8'
-	);
-	REAL_SUPPORTED_MODELS_DATA = JSON.parse(REAL_SUPPORTED_MODELS_CONTENT);
-} catch (err) {
-	console.error(
-		'FATAL TEST SETUP ERROR: Could not read or parse real supported-models.json',
-		err
-	);
-	REAL_SUPPORTED_MODELS_CONTENT = '{}'; // Default to empty object on error
-	REAL_SUPPORTED_MODELS_DATA = {};
-	process.exit(1); // Exit if essential test data can't be loaded
-}
-
 // --- Define Mock Function Instances ---
 const mockFindProjectRoot = jest.fn();
 const mockLog = jest.fn();
@@ -107,35 +81,15 @@ import fsMocked from 'fs';
 // --- Import the module under test AFTER mocks are defined ---
 import * as configManager from '../../scripts/modules/config-manager.js';
 
-// --- Test Data (Keep as is, ensure DEFAULT_CONFIG is accurate) ---
+// --- Test Data ---
 const MOCK_PROJECT_ROOT = '/mock/project';
 const MOCK_CONFIG_PATH = path.join(
 	MOCK_PROJECT_ROOT,
 	'.taskmaster/config.json'
 );
 
-// Updated DEFAULT_CONFIG reflecting the implementation
+// DEFAULT_CONFIG reflecting the implementation (no AI model settings)
 const DEFAULT_CONFIG = {
-	models: {
-		main: {
-			provider: 'anthropic',
-			modelId: 'claude-sonnet-4-20250514',
-			maxTokens: 64000,
-			temperature: 0.2
-		},
-		research: {
-			provider: 'perplexity',
-			modelId: 'sonar',
-			maxTokens: 8700,
-			temperature: 0.1
-		},
-		fallback: {
-			provider: 'anthropic',
-			modelId: 'claude-3-7-sonnet-20250219',
-			maxTokens: 120000,
-			temperature: 0.2
-		}
-	},
 	global: {
 		anonymousTelemetry: true,
 		logLevel: 'info',
@@ -144,43 +98,13 @@ const DEFAULT_CONFIG = {
 		defaultSubtasks: 5,
 		defaultPriority: 'medium',
 		projectName: 'Task Master',
-		ollamaBaseURL: 'http://localhost:11434/api',
-		bedrockBaseURL: 'https://bedrock.us-east-1.amazonaws.com',
 		enableCodebaseAnalysis: true,
 		enableProxy: false,
 		responseLanguage: 'English'
-	},
-	claudeCode: {},
-	codexCli: {},
-	grokCli: {
-		timeout: 120000,
-		workingDirectory: null,
-		defaultModel: 'grok-4-latest'
 	}
 };
 
-// Other test data (VALID_CUSTOM_CONFIG, PARTIAL_CONFIG, INVALID_PROVIDER_CONFIG)
 const VALID_CUSTOM_CONFIG = {
-	models: {
-		main: {
-			provider: 'openai',
-			modelId: 'gpt-4o',
-			maxTokens: 4096,
-			temperature: 0.5
-		},
-		research: {
-			provider: 'google',
-			modelId: 'gemini-1.5-pro-latest',
-			maxTokens: 8192,
-			temperature: 0.3
-		},
-		fallback: {
-			provider: 'anthropic',
-			modelId: 'claude-3-opus-20240229',
-			maxTokens: 100000,
-			temperature: 0.4
-		}
-	},
 	global: {
 		logLevel: 'debug',
 		defaultPriority: 'high',
@@ -189,83 +113,25 @@ const VALID_CUSTOM_CONFIG = {
 };
 
 const PARTIAL_CONFIG = {
-	models: {
-		main: { provider: 'openai', modelId: 'gpt-4-turbo' }
-	},
 	global: {
 		projectName: 'Partial Project'
 	}
 };
 
-const INVALID_PROVIDER_CONFIG = {
+// Config written by older Task Master versions, with AI model settings
+const LEGACY_AI_CONFIG = {
 	models: {
-		main: { provider: 'invalid-provider', modelId: 'some-model' },
-		research: {
-			provider: 'perplexity',
-			modelId: 'llama-3-sonar-large-32k-online'
-		}
+		main: { provider: 'anthropic', modelId: 'claude-sonnet-4-20250514' },
+		research: { provider: 'perplexity', modelId: 'sonar' }
 	},
-	global: {
-		logLevel: 'warn'
-	}
-};
-
-// Claude Code test data
-const VALID_CLAUDE_CODE_CONFIG = {
-	maxTurns: 5,
-	customSystemPrompt: 'You are a helpful coding assistant',
-	appendSystemPrompt: 'Always follow best practices',
-	permissionMode: 'acceptEdits',
-	allowedTools: ['Read', 'LS', 'Edit'],
-	disallowedTools: ['Write'],
-	mcpServers: {
-		'test-server': {
-			type: 'stdio',
-			command: 'node',
-			args: ['server.js'],
-			env: { NODE_ENV: 'test' }
-		}
-	},
-	commandSpecific: {
-		'add-task': {
-			maxTurns: 3,
-			permissionMode: 'plan'
-		},
-		research: {
-			customSystemPrompt: 'You are a research assistant'
-		}
-	}
-};
-
-const INVALID_CLAUDE_CODE_CONFIG = {
-	maxTurns: 'invalid', // Should be number
-	permissionMode: 'invalid-mode', // Invalid enum value
-	allowedTools: 'not-an-array', // Should be array
-	mcpServers: {
-		'invalid-server': {
-			type: 'invalid-type', // Invalid enum value
-			url: 'not-a-valid-url' // Invalid URL format
-		}
-	},
-	commandSpecific: {
-		'invalid-command': {
-			// Invalid command name
-			maxTurns: -1 // Invalid negative number
-		}
-	}
-};
-
-const PARTIAL_CLAUDE_CODE_CONFIG = {
-	maxTurns: 10,
-	permissionMode: 'default',
-	commandSpecific: {
-		'expand-task': {
-			customSystemPrompt: 'Focus on task breakdown'
-		}
-	}
+	global: { projectName: 'Legacy Project' },
+	claudeCode: { maxTurns: 5 },
+	codexCli: {},
+	grokCli: { timeout: 120000 }
 };
 
 // Define spies globally to be restored in afterAll
+
 let consoleErrorSpy;
 let consoleWarnSpy;
 let fsReadFileSyncSpy;
@@ -302,13 +168,9 @@ beforeEach(() => {
 	mockFindConfigPath.mockReturnValue(null); // Default to no config file found
 	fsExistsSyncSpy.mockReturnValue(true); // Assume files exist by default
 
-	// Default readFileSync: Return REAL models content, mocked config, or throw error
+	// Default readFileSync: Return mocked config, or throw error
 	fsReadFileSyncSpy.mockImplementation((filePath) => {
-		const baseName = path.basename(filePath);
-		if (baseName === 'supported-models.json') {
-			// Return the REAL file content stringified
-			return REAL_SUPPORTED_MODELS_CONTENT;
-		} else if (filePath === MOCK_CONFIG_PATH) {
+		if (filePath === MOCK_CONFIG_PATH) {
 			// Still mock the .taskmasterconfig reads
 			return JSON.stringify(DEFAULT_CONFIG); // Default behavior
 		}
@@ -328,397 +190,93 @@ beforeEach(() => {
 	fsWriteFileSyncSpy.mockImplementation(() => {});
 });
 
-// --- Validation Functions ---
-describe('Validation Functions', () => {
-	// Tests for validateProvider and validateProviderModelCombination
-	test('validateProvider should return true for valid providers', () => {
-		expect(configManager.validateProvider('openai')).toBe(true);
-		expect(configManager.validateProvider('anthropic')).toBe(true);
-		expect(configManager.validateProvider('google')).toBe(true);
-		expect(configManager.validateProvider('perplexity')).toBe(true);
-		expect(configManager.validateProvider('ollama')).toBe(true);
-		expect(configManager.validateProvider('openrouter')).toBe(true);
-		expect(configManager.validateProvider('bedrock')).toBe(true);
-	});
-
-	test('validateProvider should return false for invalid providers', () => {
-		expect(configManager.validateProvider('invalid-provider')).toBe(false);
-		expect(configManager.validateProvider('grok')).toBe(false); // Not in mock map
-		expect(configManager.validateProvider('')).toBe(false);
-		expect(configManager.validateProvider(null)).toBe(false);
-	});
-
-	test('validateProviderModelCombination should validate known good combinations', () => {
-		// Re-load config to ensure MODEL_MAP is populated from mock (now real data)
-		configManager.getConfig(MOCK_PROJECT_ROOT, true);
-		expect(
-			configManager.validateProviderModelCombination('openai', 'gpt-4o')
-		).toBe(true);
-		expect(
-			configManager.validateProviderModelCombination(
-				'anthropic',
-				'claude-3-5-sonnet-20241022'
-			)
-		).toBe(true);
-	});
-
-	test('validateProviderModelCombination should return false for known bad combinations', () => {
-		// Re-load config to ensure MODEL_MAP is populated from mock (now real data)
-		configManager.getConfig(MOCK_PROJECT_ROOT, true);
-		expect(
-			configManager.validateProviderModelCombination(
-				'openai',
-				'claude-3-opus-20240229'
-			)
-		).toBe(false);
-	});
-
-	test('validateProviderModelCombination should return true for ollama/openrouter (empty lists in map)', () => {
-		// Re-load config to ensure MODEL_MAP is populated from mock (now real data)
-		configManager.getConfig(MOCK_PROJECT_ROOT, true);
-		expect(
-			configManager.validateProviderModelCombination('ollama', 'any-model')
-		).toBe(false);
-		expect(
-			configManager.validateProviderModelCombination('openrouter', 'any/model')
-		).toBe(false);
-	});
-
-	test('validateProviderModelCombination should return true for providers not in map', () => {
-		// Re-load config to ensure MODEL_MAP is populated from mock (now real data)
-		configManager.getConfig(MOCK_PROJECT_ROOT, true);
-		// The implementation returns true if the provider isn't in the map
-		expect(
-			configManager.validateProviderModelCombination(
-				'unknown-provider',
-				'some-model'
-			)
-		).toBe(true);
-	});
-});
-
-// --- Claude Code Validation Tests ---
-describe('Claude Code Validation', () => {
-	test('validateClaudeCodeSettings should return valid settings for correct input', () => {
-		const result = configManager.validateClaudeCodeSettings(
-			VALID_CLAUDE_CODE_CONFIG
-		);
-
-		expect(result).toEqual(VALID_CLAUDE_CODE_CONFIG);
-		expect(consoleWarnSpy).not.toHaveBeenCalled();
-	});
-
-	test('validateClaudeCodeSettings should return empty object for invalid input', () => {
-		const result = configManager.validateClaudeCodeSettings(
-			INVALID_CLAUDE_CODE_CONFIG
-		);
-
-		expect(result).toEqual({});
-		expect(consoleWarnSpy).toHaveBeenCalledWith(
-			expect.stringContaining('Warning: Invalid Claude Code settings in config')
-		);
-	});
-
-	test('validateClaudeCodeSettings should handle partial valid configuration', () => {
-		const result = configManager.validateClaudeCodeSettings(
-			PARTIAL_CLAUDE_CODE_CONFIG
-		);
-
-		expect(result).toEqual(PARTIAL_CLAUDE_CODE_CONFIG);
-		expect(consoleWarnSpy).not.toHaveBeenCalled();
-	});
-
-	test('validateClaudeCodeSettings should return empty object for empty input', () => {
-		const result = configManager.validateClaudeCodeSettings({});
-
-		expect(result).toEqual({});
-		expect(consoleWarnSpy).not.toHaveBeenCalled();
-	});
-
-	test('validateClaudeCodeSettings should handle null/undefined input', () => {
-		expect(configManager.validateClaudeCodeSettings(null)).toEqual({});
-		expect(configManager.validateClaudeCodeSettings(undefined)).toEqual({});
-		expect(consoleWarnSpy).toHaveBeenCalledTimes(2);
-	});
-});
-
-// --- Claude Code Getter Tests ---
-describe('Claude Code Getter Functions', () => {
-	test('getClaudeCodeSettings should return default empty object when no config exists', () => {
-		// No config file exists, should return empty object
-		fsExistsSyncSpy.mockReturnValue(false);
-		const settings = configManager.getClaudeCodeSettings(MOCK_PROJECT_ROOT);
-
-		expect(settings).toEqual({});
-	});
-
-	test('getClaudeCodeSettings should return merged settings from config file', () => {
-		// Config file with Claude Code settings
-		const configWithClaudeCode = {
-			...VALID_CUSTOM_CONFIG,
-			claudeCode: VALID_CLAUDE_CODE_CONFIG
-		};
-
-		// Mock findConfigPath to return the mock config path
-		mockFindConfigPath.mockReturnValue(MOCK_CONFIG_PATH);
-
-		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH)
-				return JSON.stringify(configWithClaudeCode);
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4o' }],
-					google: [{ id: 'gemini-1.5-pro-latest' }],
-					anthropic: [
-						{ id: 'claude-3-opus-20240229' },
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					perplexity: [{ id: 'sonar-pro' }],
-					ollama: [],
-					openrouter: []
-				});
-			}
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-		});
-		fsExistsSyncSpy.mockReturnValue(true);
-
-		const settings = configManager.getClaudeCodeSettings(
-			MOCK_PROJECT_ROOT,
-			true
-		); // Force reload
-
-		expect(settings).toEqual(VALID_CLAUDE_CODE_CONFIG);
-	});
-
-	test('getClaudeCodeSettingsForCommand should return command-specific settings', () => {
-		// Config with command-specific settings
-		const configWithClaudeCode = {
-			...VALID_CUSTOM_CONFIG,
-			claudeCode: VALID_CLAUDE_CODE_CONFIG
-		};
-
-		// Mock findConfigPath to return the mock config path
-		mockFindConfigPath.mockReturnValue(MOCK_CONFIG_PATH);
-
-		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (path.basename(filePath) === 'supported-models.json') return '{}';
-			if (filePath === MOCK_CONFIG_PATH)
-				return JSON.stringify(configWithClaudeCode);
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-		});
-		fsExistsSyncSpy.mockReturnValue(true);
-
-		const settings = configManager.getClaudeCodeSettingsForCommand(
-			'add-task',
-			MOCK_PROJECT_ROOT,
-			true
-		); // Force reload
-
-		// Should merge global settings with command-specific settings
-		const expectedSettings = {
-			...VALID_CLAUDE_CODE_CONFIG,
-			...VALID_CLAUDE_CODE_CONFIG.commandSpecific['add-task']
-		};
-		expect(settings).toEqual(expectedSettings);
-	});
-
-	test('getClaudeCodeSettingsForCommand should return global settings for unknown command', () => {
-		// Config with Claude Code settings
-		const configWithClaudeCode = {
-			...VALID_CUSTOM_CONFIG,
-			claudeCode: PARTIAL_CLAUDE_CODE_CONFIG
-		};
-
-		// Mock findConfigPath to return the mock config path
-		mockFindConfigPath.mockReturnValue(MOCK_CONFIG_PATH);
-
-		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (path.basename(filePath) === 'supported-models.json') return '{}';
-			if (filePath === MOCK_CONFIG_PATH)
-				return JSON.stringify(configWithClaudeCode);
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-		});
-		fsExistsSyncSpy.mockReturnValue(true);
-
-		const settings = configManager.getClaudeCodeSettingsForCommand(
-			'unknown-command',
-			MOCK_PROJECT_ROOT,
-			true
-		); // Force reload
-
-		// Should return global settings only
-		expect(settings).toEqual(PARTIAL_CLAUDE_CODE_CONFIG);
-	});
-});
-
 // --- getConfig Tests ---
 describe('getConfig Tests', () => {
-	test('should return default config if .taskmasterconfig does not exist', () => {
-		// Arrange
+	test('should return default config if config file does not exist', () => {
 		fsExistsSyncSpy.mockReturnValue(false);
-		// findProjectRoot mock is set in beforeEach
 
-		// Act: Call getConfig with explicit root
-		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true); // Force reload
+		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert
 		expect(config).toEqual(DEFAULT_CONFIG);
-		expect(mockFindProjectRoot).not.toHaveBeenCalled(); // Explicit root provided
-		// The implementation checks for .taskmaster directory first
+		expect(mockFindProjectRoot).not.toHaveBeenCalled();
 		expect(fsExistsSyncSpy).toHaveBeenCalledWith(
 			path.join(MOCK_PROJECT_ROOT, '.taskmaster')
 		);
-		expect(fsReadFileSyncSpy).not.toHaveBeenCalled(); // No read if file doesn't exist
+		expect(fsReadFileSyncSpy).not.toHaveBeenCalled();
 		expect(consoleWarnSpy).toHaveBeenCalledWith(
 			expect.stringContaining('not found at provided project root')
 		);
 	});
 
-	test.skip('should use findProjectRoot and return defaults if file not found', () => {
-		// TODO: Fix mock interaction, findProjectRoot isn't being registered as called
-		// Arrange
+	test('should not tell the user to run the removed models command', () => {
 		fsExistsSyncSpy.mockReturnValue(false);
-		// findProjectRoot mock is set in beforeEach
 
-		// Act: Call getConfig without explicit root
-		const config = configManager.getConfig(null, true); // Force reload
+		configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert
-		expect(mockFindProjectRoot).toHaveBeenCalled(); // Should be called now
-		expect(fsExistsSyncSpy).toHaveBeenCalledWith(MOCK_CONFIG_PATH);
-		expect(config).toEqual(DEFAULT_CONFIG);
-		expect(fsReadFileSyncSpy).not.toHaveBeenCalled();
-		expect(consoleWarnSpy).toHaveBeenCalledWith(
-			expect.stringContaining('not found at derived root')
-		); // Adjusted expected warning
+		expect(consoleWarnSpy).not.toHaveBeenCalledWith(
+			expect.stringContaining('models --setup')
+		);
 	});
 
 	test('should read and merge valid config file with defaults', () => {
-		// Arrange: Override readFileSync for this test
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
 			if (filePath === MOCK_CONFIG_PATH)
 				return JSON.stringify(VALID_CUSTOM_CONFIG);
-			if (path.basename(filePath) === 'supported-models.json') {
-				// Provide necessary models for validation within getConfig
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4o' }],
-					google: [{ id: 'gemini-1.5-pro-latest' }],
-					perplexity: [{ id: 'sonar-pro' }],
-					anthropic: [
-						{ id: 'claude-3-opus-20240229' },
-						{ id: 'claude-3-5-sonnet' },
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					ollama: [],
-					openrouter: []
-				});
-			}
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
 		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
 
-		// Act
-		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true); // Force reload
+		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert: Construct expected merged config
-		const expectedMergedConfig = {
-			models: {
-				main: {
-					...DEFAULT_CONFIG.models.main,
-					...VALID_CUSTOM_CONFIG.models.main
-				},
-				research: {
-					...DEFAULT_CONFIG.models.research,
-					...VALID_CUSTOM_CONFIG.models.research
-				},
-				fallback: {
-					...DEFAULT_CONFIG.models.fallback,
-					...VALID_CUSTOM_CONFIG.models.fallback
-				}
-			},
-			global: { ...DEFAULT_CONFIG.global, ...VALID_CUSTOM_CONFIG.global },
-			claudeCode: {
-				...DEFAULT_CONFIG.claudeCode,
-				...VALID_CUSTOM_CONFIG.claudeCode
-			},
-			grokCli: { ...DEFAULT_CONFIG.grokCli },
-			codexCli: { ...DEFAULT_CONFIG.codexCli }
-		};
-		expect(config).toEqual(expectedMergedConfig);
-		expect(fsExistsSyncSpy).toHaveBeenCalledWith(MOCK_CONFIG_PATH);
+		expect(config).toEqual({
+			global: { ...DEFAULT_CONFIG.global, ...VALID_CUSTOM_CONFIG.global }
+		});
 		expect(fsReadFileSyncSpy).toHaveBeenCalledWith(MOCK_CONFIG_PATH, 'utf-8');
 	});
 
 	test('should merge defaults for partial config file', () => {
-		// Arrange
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
 			if (filePath === MOCK_CONFIG_PATH) return JSON.stringify(PARTIAL_CONFIG);
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4-turbo' }],
-					perplexity: [{ id: 'sonar-pro' }],
-					anthropic: [
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					ollama: [],
-					openrouter: []
-				});
-			}
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
 		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
 
-		// Act
 		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert: Construct expected merged config
-		const expectedMergedConfig = {
-			models: {
-				main: { ...DEFAULT_CONFIG.models.main, ...PARTIAL_CONFIG.models.main },
-				research: { ...DEFAULT_CONFIG.models.research },
-				fallback: { ...DEFAULT_CONFIG.models.fallback }
-			},
-			global: { ...DEFAULT_CONFIG.global, ...PARTIAL_CONFIG.global },
-			claudeCode: {
-				...DEFAULT_CONFIG.claudeCode,
-				...VALID_CUSTOM_CONFIG.claudeCode
-			},
-			grokCli: { ...DEFAULT_CONFIG.grokCli },
-			codexCli: { ...DEFAULT_CONFIG.codexCli }
-		};
-		expect(config).toEqual(expectedMergedConfig);
-		expect(fsReadFileSyncSpy).toHaveBeenCalledWith(MOCK_CONFIG_PATH, 'utf-8');
+		expect(config).toEqual({
+			global: { ...DEFAULT_CONFIG.global, ...PARTIAL_CONFIG.global }
+		});
+	});
+
+	test('should ignore legacy AI model settings from older config files', () => {
+		fsReadFileSyncSpy.mockImplementation((filePath) => {
+			if (filePath === MOCK_CONFIG_PATH)
+				return JSON.stringify(LEGACY_AI_CONFIG);
+			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
+		});
+		fsExistsSyncSpy.mockReturnValue(true);
+
+		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
+
+		expect(config).toEqual({
+			global: { ...DEFAULT_CONFIG.global, ...LEGACY_AI_CONFIG.global }
+		});
+		expect(config.models).toBeUndefined();
+		expect(config.claudeCode).toBeUndefined();
+		expect(consoleWarnSpy).not.toHaveBeenCalledWith(
+			expect.stringContaining('provider')
+		);
 	});
 
 	test('should handle JSON parsing error and return defaults', () => {
-		// Arrange
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
 			if (filePath === MOCK_CONFIG_PATH) return 'invalid json';
-			// Mock models read needed for initial load before parse error
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					anthropic: [{ id: 'claude-3-7-sonnet-20250219' }],
-					perplexity: [{ id: 'sonar-pro' }],
-					fallback: [{ id: 'claude-3-5-sonnet' }],
-					ollama: [],
-					openrouter: []
-				});
-			}
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
 		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
 
-		// Act
 		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert
 		expect(config).toEqual(DEFAULT_CONFIG);
 		expect(consoleErrorSpy).toHaveBeenCalledWith(
 			expect.stringContaining('Error reading or parsing')
@@ -726,290 +284,127 @@ describe('getConfig Tests', () => {
 	});
 
 	test('should handle file read error and return defaults', () => {
-		// Arrange
-		const readError = new Error('Permission denied');
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH) throw readError;
-			// Mock models read needed for initial load before read error
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					anthropic: [{ id: 'claude-3-7-sonnet-20250219' }],
-					perplexity: [{ id: 'sonar-pro' }],
-					fallback: [{ id: 'claude-3-5-sonnet' }],
-					ollama: [],
-					openrouter: []
-				});
-			}
+			if (filePath === MOCK_CONFIG_PATH) throw new Error('Permission denied');
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
 		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
 
-		// Act
 		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Assert
 		expect(config).toEqual(DEFAULT_CONFIG);
 		expect(consoleErrorSpy).toHaveBeenCalledWith(
 			expect.stringContaining('Permission denied. Using default configuration.')
 		);
-	});
-
-	test('should validate provider and fallback to default if invalid', () => {
-		// Arrange
-		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH)
-				return JSON.stringify(INVALID_PROVIDER_CONFIG);
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					perplexity: [{ id: 'llama-3-sonar-large-32k-online' }],
-					anthropic: [
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					ollama: [],
-					openrouter: []
-				});
-			}
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-		});
-		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
-
-		// Act
-		const config = configManager.getConfig(MOCK_PROJECT_ROOT, true);
-
-		// Assert
-		expect(consoleWarnSpy).toHaveBeenCalledWith(
-			expect.stringContaining(
-				'Warning: Invalid main provider "invalid-provider"'
-			)
-		);
-		const expectedMergedConfig = {
-			models: {
-				main: { ...DEFAULT_CONFIG.models.main },
-				research: {
-					...DEFAULT_CONFIG.models.research,
-					...INVALID_PROVIDER_CONFIG.models.research
-				},
-				fallback: { ...DEFAULT_CONFIG.models.fallback }
-			},
-			global: { ...DEFAULT_CONFIG.global, ...INVALID_PROVIDER_CONFIG.global },
-			claudeCode: {
-				...DEFAULT_CONFIG.claudeCode,
-				...VALID_CUSTOM_CONFIG.claudeCode
-			},
-			grokCli: { ...DEFAULT_CONFIG.grokCli },
-			codexCli: { ...DEFAULT_CONFIG.codexCli }
-		};
-		expect(config).toEqual(expectedMergedConfig);
 	});
 });
 
 // --- writeConfig Tests ---
 describe('writeConfig', () => {
 	test('should write valid config to file', () => {
-		// Arrange (Default mocks are sufficient)
-		// findProjectRoot mock set in beforeEach
-		fsWriteFileSyncSpy.mockImplementation(() => {}); // Ensure it doesn't throw
-
-		// Act
 		const success = configManager.writeConfig(
 			VALID_CUSTOM_CONFIG,
 			MOCK_PROJECT_ROOT
 		);
 
-		// Assert
 		expect(success).toBe(true);
 		expect(fsWriteFileSyncSpy).toHaveBeenCalledWith(
 			MOCK_CONFIG_PATH,
-			JSON.stringify(VALID_CUSTOM_CONFIG, null, 2) // writeConfig stringifies
+			JSON.stringify(VALID_CUSTOM_CONFIG, null, 2)
 		);
 		expect(consoleErrorSpy).not.toHaveBeenCalled();
 	});
 
 	test('should return false and log error if write fails', () => {
-		// Arrange
-		const mockWriteError = new Error('Disk full');
 		fsWriteFileSyncSpy.mockImplementation(() => {
-			throw mockWriteError;
+			throw new Error('Disk full');
 		});
-		// findProjectRoot mock set in beforeEach
 
-		// Act
 		const success = configManager.writeConfig(
 			VALID_CUSTOM_CONFIG,
 			MOCK_PROJECT_ROOT
 		);
 
-		// Assert
 		expect(success).toBe(false);
-		expect(fsWriteFileSyncSpy).toHaveBeenCalled();
 		expect(consoleErrorSpy).toHaveBeenCalledWith(
 			expect.stringContaining('Disk full')
-		);
-	});
-
-	test.skip('should return false if project root cannot be determined', () => {
-		// TODO: Fix mock interaction or function logic, returns true unexpectedly in test
-		// Arrange: Override mock for this specific test
-		mockFindProjectRoot.mockReturnValue(null);
-
-		// Act: Call without explicit root
-		const success = configManager.writeConfig(VALID_CUSTOM_CONFIG);
-
-		// Assert
-		expect(success).toBe(false); // Function should return false if root is null
-		expect(mockFindProjectRoot).toHaveBeenCalled();
-		expect(fsWriteFileSyncSpy).not.toHaveBeenCalled();
-		expect(consoleErrorSpy).toHaveBeenCalledWith(
-			expect.stringContaining('Could not determine project root')
 		);
 	});
 });
 
 // --- Getter Functions ---
 describe('Getter Functions', () => {
-	test('getMainProvider should return provider from config', () => {
-		// Arrange: Set up readFileSync to return VALID_CUSTOM_CONFIG
-		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH)
-				return JSON.stringify(VALID_CUSTOM_CONFIG);
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4o' }],
-					google: [{ id: 'gemini-1.5-pro-latest' }],
-					anthropic: [
-						{ id: 'claude-3-opus-20240229' },
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					perplexity: [{ id: 'sonar-pro' }],
-					ollama: [],
-					openrouter: []
-				}); // Added perplexity
-			}
-			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
-		});
-		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
-
-		// Act
-		const provider = configManager.getMainProvider(MOCK_PROJECT_ROOT);
-
-		// Assert
-		expect(provider).toBe(VALID_CUSTOM_CONFIG.models.main.provider);
-	});
-
 	test('getLogLevel should return logLevel from config', () => {
-		// Arrange: Set up readFileSync to return VALID_CUSTOM_CONFIG
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
 			if (filePath === MOCK_CONFIG_PATH)
 				return JSON.stringify(VALID_CUSTOM_CONFIG);
-			if (path.basename(filePath) === 'supported-models.json') {
-				// Provide enough mock model data for validation within getConfig
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4o' }],
-					google: [{ id: 'gemini-1.5-pro-latest' }],
-					anthropic: [
-						{ id: 'claude-3-opus-20240229' },
-						{ id: 'claude-3-7-sonnet-20250219' },
-						{ id: 'claude-3-5-sonnet' }
-					],
-					perplexity: [{ id: 'sonar-pro' }],
-					ollama: [],
-					openrouter: []
-				});
-			}
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
 		fsExistsSyncSpy.mockReturnValue(true);
-		// findProjectRoot mock set in beforeEach
+		configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Act
-		const logLevel = configManager.getLogLevel(MOCK_PROJECT_ROOT);
-
-		// Assert
-		expect(logLevel).toBe(VALID_CUSTOM_CONFIG.global.logLevel);
+		expect(configManager.getLogLevel(MOCK_PROJECT_ROOT)).toBe('debug');
 	});
 
 	test('getResponseLanguage should return responseLanguage from config', () => {
-		// Arrange
-		// Prepare a config object with responseLanguage property for this test
-		const configWithLanguage = JSON.stringify({
-			models: {
-				main: { provider: 'openai', modelId: 'gpt-4-turbo' }
-			},
-			global: {
-				projectName: 'Test Project',
-				responseLanguage: '中文'
-			}
-		});
-
-		// Set up fs.readFileSync to return our test config
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH) {
-				return configWithLanguage;
-			}
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4-turbo' }]
-				});
-			}
+			if (filePath === MOCK_CONFIG_PATH)
+				return JSON.stringify({ global: { responseLanguage: '中文' } });
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
-
 		fsExistsSyncSpy.mockReturnValue(true);
-
-		// Ensure getConfig returns new values instead of cached ones
 		configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Act
-		const responseLanguage =
-			configManager.getResponseLanguage(MOCK_PROJECT_ROOT);
-
-		// Assert
-		expect(responseLanguage).toBe('中文');
+		expect(configManager.getResponseLanguage(MOCK_PROJECT_ROOT)).toBe('中文');
 	});
 
-	test('getResponseLanguage should return undefined when responseLanguage is not in config', () => {
-		// Arrange
-		const configWithoutLanguage = JSON.stringify({
-			models: {
-				main: { provider: 'openai', modelId: 'gpt-4-turbo' }
-			},
-			global: {
-				projectName: 'Test Project'
-				// No responseLanguage property
-			}
-		});
-
+	test('getResponseLanguage should return the default when not in config', () => {
 		fsReadFileSyncSpy.mockImplementation((filePath) => {
-			if (filePath === MOCK_CONFIG_PATH) {
-				return configWithoutLanguage;
-			}
-			if (path.basename(filePath) === 'supported-models.json') {
-				return JSON.stringify({
-					openai: [{ id: 'gpt-4-turbo' }]
-				});
-			}
+			if (filePath === MOCK_CONFIG_PATH)
+				return JSON.stringify({ global: { projectName: 'Test Project' } });
 			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
 		});
-
 		fsExistsSyncSpy.mockReturnValue(true);
-
-		// Ensure getConfig returns new values instead of cached ones
 		configManager.getConfig(MOCK_PROJECT_ROOT, true);
 
-		// Act
-		const responseLanguage =
-			configManager.getResponseLanguage(MOCK_PROJECT_ROOT);
+		expect(configManager.getResponseLanguage(MOCK_PROJECT_ROOT)).toBe(
+			'English'
+		);
+	});
+});
 
-		// Assert
-		expect(responseLanguage).toBe('English');
+// --- hasCodebaseAnalysis Tests ---
+describe('hasCodebaseAnalysis', () => {
+	test('should be enabled by default, whatever legacy provider is configured', () => {
+		fsReadFileSyncSpy.mockImplementation((filePath) => {
+			if (filePath === MOCK_CONFIG_PATH)
+				return JSON.stringify(LEGACY_AI_CONFIG);
+			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
+		});
+		fsExistsSyncSpy.mockReturnValue(true);
+		configManager.getConfig(MOCK_PROJECT_ROOT, true);
+
+		expect(configManager.hasCodebaseAnalysis(false, MOCK_PROJECT_ROOT)).toBe(
+			true
+		);
+		expect(configManager.hasCodebaseAnalysis(true, MOCK_PROJECT_ROOT)).toBe(
+			true
+		);
 	});
 
-	// Add more tests for other getters (getResearchProvider, getProjectName, etc.)
+	test('should be disabled when enableCodebaseAnalysis is false', () => {
+		fsReadFileSyncSpy.mockImplementation((filePath) => {
+			if (filePath === MOCK_CONFIG_PATH)
+				return JSON.stringify({ global: { enableCodebaseAnalysis: false } });
+			throw new Error(`Unexpected fs.readFileSync call: ${filePath}`);
+		});
+		fsExistsSyncSpy.mockReturnValue(true);
+		configManager.getConfig(MOCK_PROJECT_ROOT, true);
+
+		expect(configManager.hasCodebaseAnalysis(false, MOCK_PROJECT_ROOT)).toBe(
+			false
+		);
+	});
 });
 
 // --- isConfigFilePresent Tests ---
@@ -1036,32 +431,6 @@ describe('isConfigFilePresent', () => {
 		expect(mockFindProjectRoot).toHaveBeenCalled(); // Should be called now
 	});
 });
-
-// --- getAllProviders Tests ---
-describe('getAllProviders', () => {
-	test('should return all providers from ALL_PROVIDERS constant', () => {
-		// Arrange: Ensure config is loaded with real data
-		configManager.getConfig(null, true); // Force load using the mock that returns real data
-
-		// Act
-		const providers = configManager.getAllProviders();
-
-		// Assert
-		// getAllProviders() should return the same as the ALL_PROVIDERS constant
-		expect(providers).toEqual(configManager.ALL_PROVIDERS);
-		expect(providers.length).toBe(configManager.ALL_PROVIDERS.length);
-
-		// Verify it includes both validated and custom providers
-		expect(providers).toEqual(
-			expect.arrayContaining(configManager.VALIDATED_PROVIDERS)
-		);
-		expect(providers).toEqual(
-			expect.arrayContaining(Object.values(configManager.CUSTOM_PROVIDERS))
-		);
-	});
-});
-
-// Add tests for getParametersForRole if needed
 
 // --- defaultNumTasks Tests ---
 describe('Configuration Getters', () => {
@@ -1173,6 +542,3 @@ describe('Configuration Getters', () => {
 		expect(result).toBe(20);
 	});
 });
-
-// Note: Tests for setMainModel, setResearchModel were removed as the functions were removed in the implementation.
-// If similar setter functions exist, add tests for them following the writeConfig pattern.

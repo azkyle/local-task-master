@@ -106,7 +106,6 @@ describe('Task Master Tool Registration System', () => {
 		it('should have all expected tools in registry', () => {
 			const expectedTools = [
 				'initialize_project',
-				'models',
 				'research',
 				'add_tag',
 				'delete_tag',
@@ -381,7 +380,7 @@ describe('Task Master Tool Registration System', () => {
 			const allTools = Object.keys(toolRegistry);
 
 			const projectSetupTools = allTools.filter((tool) =>
-				['initialize_project', 'models', 'rules', 'parse_prd'].includes(tool)
+				['initialize_project', 'rules', 'parse_prd'].includes(tool)
 			);
 			expect(projectSetupTools.length).toBeGreaterThan(0);
 

@@ -27,13 +27,6 @@ Commands are organized hierarchically to match Task Master's CLI structure while
 - \`init-project\` - Initialize new project (handles PRD files intelligently)
 - \`init-project-quick\` - Quick setup with auto-confirmation (-y flag)
 
-### \`/taskmaster:models\`
-- \`view-models\` - View current AI model configuration
-- \`setup-models\` - Interactive model configuration
-- \`set-main\` - Set primary generation model
-- \`set-research\` - Set research model
-- \`set-fallback\` - Set fallback model
-
 ## Task Generation
 
 ### \`/taskmaster:parse-prd\`

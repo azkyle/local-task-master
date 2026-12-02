@@ -48,7 +48,6 @@ export interface TmCoreOptions {
  * const tasks = await tmcore.tasks.list();
  * await tmcore.workflow.start({ taskId: '1' });
  * await tmcore.git.commit('feat: add feature');
- * const modelConfig = tmcore.config.getModelConfig();
  * await tmcore.integration.exportTasks({ ... });
  * ```
  *

@@ -17,7 +17,6 @@ import { registerExpandTaskTool } from './expand-task.js';
 import { registerFixDependenciesTool } from './fix-dependencies.js';
 import { registerInitializeProjectTool } from './initialize-project.js';
 import { registerListTagsTool } from './list-tags.js';
-import { registerModelsTool } from './models.js';
 import { registerMoveTaskTool } from './move-task.js';
 import { registerNextTaskTool } from './next-task.js';
 import { registerParsePRDTool } from './parse-prd.js';
@@ -58,7 +57,6 @@ import {
  */
 export const toolRegistry = {
 	initialize_project: registerInitializeProjectTool,
-	models: registerModelsTool,
 	rules: registerRulesTool,
 	parse_prd: registerParsePRDTool,
 	'response-language': registerResponseLanguageTool,

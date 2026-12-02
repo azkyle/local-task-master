@@ -4,7 +4,6 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_CONFIG_VALUES } from '../../../common/interfaces/configuration.interface.js';
 import { ConfigLoader } from '../services/config-loader.service.js';
 import { ConfigMerger } from '../services/config-merger.service.js';
 import { ConfigPersistence } from '../services/config-persistence.service.js';
@@ -207,28 +206,6 @@ describe('ConfigManager', () => {
 			});
 		});
 
-		it('should return model configuration', () => {
-			const models = manager.getModelConfig();
-			expect(models).toEqual({
-				main: 'merged-model',
-				fallback: 'fallback-model'
-			});
-		});
-
-		it('should return default models when not configured', () => {
-			// Update the mock for current instance
-			const merger = (manager as any).merger;
-			merger.merge.mockReturnValue({});
-			// Force re-merge
-			(manager as any).config = merger.merge();
-
-			const models = manager.getModelConfig();
-			expect(models).toEqual({
-				main: DEFAULT_CONFIG_VALUES.MODELS.MAIN,
-				fallback: DEFAULT_CONFIG_VALUES.MODELS.FALLBACK
-			});
-		});
-
 		it('should return response language', () => {
 			const language = manager.getResponseLanguage();
 			expect(language).toBe('English');
@@ -287,7 +264,7 @@ describe('ConfigManager', () => {
 
 		it('should update configuration and save', async () => {
 			const updates = {
-				models: { main: 'new-model', fallback: 'fallback-model' }
+				custom: { test: 'updated' }
 			};
 			await manager.updateConfig(updates);
 

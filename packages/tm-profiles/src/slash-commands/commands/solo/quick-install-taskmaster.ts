@@ -23,9 +23,6 @@ task-master --version 2>/dev/null || npm install -g task-master-ai
 
 # Verify installation
 task-master --version
-
-# Quick setup check
-task-master models --status || echo "Note: You'll need to set up an AI provider API key"
 \`\`\`
 
 If you see "command not found" after installation, you may need to:

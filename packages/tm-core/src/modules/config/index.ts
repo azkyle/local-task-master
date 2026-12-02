@@ -23,8 +23,6 @@ export {
 export type {
 	IConfiguration,
 	PartialConfiguration,
-	ModelConfig,
-	ProviderConfig,
 	TaskSettings,
 	TagSettings,
 	WorkflowSettings,

@@ -10,7 +10,6 @@ import type {
 	PartialConfiguration,
 	RuntimeStorageConfig
 } from '../../../common/interfaces/configuration.interface.js';
-import { DEFAULT_CONFIG_VALUES as DEFAULTS } from '../../../common/interfaces/configuration.interface.js';
 import { ConfigLoader } from '../services/config-loader.service.js';
 import {
 	CONFIG_PRECEDENCE,
@@ -160,18 +159,6 @@ export class ConfigManager {
 			basePath,
 			apiConfigured: false
 		};
-	}
-
-	/**
-	 * Get model configuration
-	 */
-	getModelConfig() {
-		return (
-			this.config.models || {
-				main: DEFAULTS.MODELS.MAIN,
-				fallback: DEFAULTS.MODELS.FALLBACK
-			}
-		);
 	}
 
 	/**

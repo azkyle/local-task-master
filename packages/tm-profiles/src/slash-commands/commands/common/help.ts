@@ -35,8 +35,6 @@ Type \`/taskmaster:\` and use tab completion to explore all commands.
 #### 📋 Project Setup
 - \`/taskmaster:init-project\` - Initialize new project
 - \`/taskmaster:init-project-quick\` - Quick setup with auto-confirm
-- \`/taskmaster:view-models\` - View AI configuration
-- \`/taskmaster:setup-models\` - Configure AI providers
 
 #### 🎯 Task Generation
 - \`/taskmaster:parse-prd\` - Generate tasks from PRD

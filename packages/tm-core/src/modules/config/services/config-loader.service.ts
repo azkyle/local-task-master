@@ -36,10 +36,6 @@ export class ConfigLoader {
 	 */
 	getDefaultConfig(): PartialConfiguration {
 		return {
-			models: {
-				main: DEFAULT_CONFIG_VALUES.MODELS.MAIN,
-				fallback: DEFAULT_CONFIG_VALUES.MODELS.FALLBACK
-			},
 			workflow: {
 				enableAutopilot: DEFAULT_CONFIG_VALUES.WORKFLOW.ENABLE_AUTOPILOT,
 				maxPhaseAttempts: DEFAULT_CONFIG_VALUES.WORKFLOW.MAX_PHASE_ATTEMPTS,
