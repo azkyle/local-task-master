@@ -5,7 +5,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import { smoothStream } from 'ai';
 import boxen from 'boxen';
 import chalk from 'chalk';
 import inquirer from 'inquirer';
@@ -286,11 +285,7 @@ async function performResearch(
 					systemPrompt,
 					prompt: userPrompt,
 					commandName,
-					outputType,
-					experimental_transform: smoothStream({
-						delayInMs: 15, // Slightly slower for more natural feel
-						chunking: 'word' // Stream word-by-word
-					})
+					outputType
 				});
 
 				// Stream text chunks as they arrive
