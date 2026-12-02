@@ -2,7 +2,7 @@
 
 ## Goal
 
-Keep Task Master's AI commands working as originally intended, and add manual commands that change tasks exactly as written, so wording and formatting are never rewritten by AI. An AI agent (Claude Code, Google Antigravity) or a person can call the manual commands from the CLI or MCP.
+Keep the original codebase and Task Master's AI commands as they are, and add manual commands that change tasks exactly as written, so wording and formatting are never rewritten by AI. The manual commands are available from the CLI and MCP.
 
 ## Decisions
 
@@ -13,7 +13,7 @@ Keep Task Master's AI commands working as originally intended, and add manual co
 | 3 | Two edit commands, mirroring the AI ones: `edit-task` and `edit-subtask` (MCP: `edit_task`, `edit_subtask`). |
 | 4 | Editable fields: title, description, details, test strategy, priority, dependencies, plus appending a note to details. Status stays with `set-status`. |
 | 5 | Appended notes use Task Master's existing timestamped block: `<info added on <ISO time>>` ... `</info added on <ISO time>>`. |
-| 6 | Agent access through both CLI and MCP. Antigravity is used through both MCP and terminal commands. |
+| 6 | Manual commands are available through both CLI and MCP. No agent-specific setup files are added. |
 | 7 | Business logic lives in `@tm/core`, per `CLAUDE.md`; CLI and MCP stay thin. |
 
 ## Naming convention (existing)
@@ -45,11 +45,7 @@ Keep Task Master's AI commands working as originally intended, and add manual co
 - Add a test strategy field to `add-subtask` (CLI and MCP).
 - Add `--test-strategy` to CLI `add-task`.
 
-### Phase 4: Agent setup
-- Claude Code: slash commands and `CLAUDE.md` guidance on when to use `edit-*` (exact wording) versus `update-*` (AI rewrite).
-- Antigravity: MCP configuration and a rules/workflow file with the same guidance.
-
-### Phase 5: Quality
+### Phase 4: Quality
 - Unit tests in `@tm/core` for the edit logic (fields, subtasks, validation, append format); CLI/MCP tests for output formatting, following the repo's test guidelines in `CLAUDE.md`.
 - Docs in `apps/docs/`, a changeset, and `npm run turbo:typecheck`.
 
