@@ -16,6 +16,11 @@ import { TaskEntity } from '../entities/task.entity.js';
 import { ERROR_CODES, TaskMasterError } from '../../../common/errors/task-master-error.js';
 import { getLogger } from '../../../common/logger/factory.js';
 import type { ExpandTaskResult } from '../../integration/services/task-expansion.service.js';
+import {
+	planTaskEdit,
+	type TaskEditInput,
+	type TaskEditResult
+} from './task-edit.js';
 
 /**
  * Result returned by getTaskList
@@ -576,6 +581,35 @@ export class TaskService {
 				error as Error
 			);
 		}
+	}
+
+	/**
+	 * Manually edit a task or subtask (no AI).
+	 * Validates the edit, then writes the given values exactly as provided.
+	 */
+	async editTask(
+		taskId: string | number,
+		edits: TaskEditInput,
+		tag?: string
+	): Promise<TaskEditResult> {
+		if (!this.initialized) {
+			await this.initialize();
+		}
+
+		const activeTag = tag || this.getActiveTag();
+		const taskIdStr = String(taskId).trim();
+
+		const tasks = await this.storage.loadTasks(activeTag);
+		const plan = planTaskEdit(tasks, taskIdStr, edits);
+
+		await this.updateTask(taskIdStr, plan.updates, activeTag);
+
+		return {
+			taskId: taskIdStr,
+			isSubtask: plan.isSubtask,
+			updatedFields: plan.updatedFields,
+			task: await this.getTask(taskIdStr, activeTag)
+		};
 	}
 
 	/**

@@ -76,6 +76,14 @@ export type {
 	GetTaskListOptions
 } from './modules/tasks/services/task-service.js';
 
+export {
+	TASK_EDIT_FIELDS,
+	formatAppendedNote,
+	type TaskEditField,
+	type TaskEditInput,
+	type TaskEditResult
+} from './modules/tasks/services/task-edit.js';
+
 export type {
 	StartTaskOptions,
 	StartTaskResult,

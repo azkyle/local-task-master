@@ -35,6 +35,7 @@ import type {
 	PreflightResult
 } from './services/preflight-checker.service.js';
 import type { TaskValidationResult } from './services/task-loader.service.js';
+import type { TaskEditInput, TaskEditResult } from './services/task-edit.js';
 import type { ExpandTaskResult } from '../integration/services/task-expansion.service.js';
 import type {
 	WatchEvent,
@@ -202,6 +203,23 @@ export class TasksDomain {
 		tag?: string
 	): Promise<void> {
 		return this.taskService.updateTask(taskId, updates, tag);
+	}
+
+	/**
+	 * Manually edit a task or subtask without AI.
+	 * Values are stored exactly as given; an appended note uses the
+	 * timestamped `<info added on ...>` block.
+	 * @param taskId - Task ID ("3") or subtask ID ("3.2")
+	 * @param edits - Fields to change: title, description, details, testStrategy,
+	 *   priority, dependencies, appendDetails
+	 * @param tag - Optional tag context
+	 */
+	async edit(
+		taskId: string | number,
+		edits: TaskEditInput,
+		tag?: string
+	): Promise<TaskEditResult> {
+		return this.taskService.editTask(taskId, edits, tag);
 	}
 
 	/**

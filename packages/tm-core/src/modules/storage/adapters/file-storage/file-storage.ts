@@ -18,6 +18,7 @@ import type {
 	WatchSubscription
 } from '../../../../common/interfaces/storage.interface.js';
 import type {
+	Subtask,
 	Task,
 	TaskMetadata,
 	TaskStatus
@@ -367,6 +368,13 @@ export class FileStorage implements IStorage {
 		tag?: string
 	): Promise<void> {
 		const tasks = await this.loadTasks(tag);
+
+		// Subtask IDs use dot notation (e.g. "1.2")
+		if (String(taskId).includes('.')) {
+			await this.updateSubtaskInFile(tasks, String(taskId), updates, tag);
+			return;
+		}
+
 		const taskIndex = tasks.findIndex((t) => String(t.id) === String(taskId));
 
 		if (taskIndex === -1) {
@@ -406,6 +414,63 @@ export class FileStorage implements IStorage {
 			...(mergedSubtasks && { subtasks: mergedSubtasks }),
 			id: String(taskId) // Keep consistent with normalizeTaskIds
 		};
+		await this.saveTasks(tasks, tag);
+	}
+
+	/**
+	 * Update a subtask's fields within its parent task.
+	 * The subtask's ID and parent are kept; it cannot be given subtasks.
+	 */
+	private async updateSubtaskInFile(
+		tasks: Task[],
+		subtaskId: string,
+		updates: Partial<Task>,
+		tag?: string
+	): Promise<void> {
+		const parts = subtaskId.split('.');
+		if (parts.length !== 2 || !/^\d+$/.test(parts[1].trim())) {
+			throw new Error(
+				`Invalid subtask ID format: ${subtaskId}. Expected format: parentId.subtaskId`
+			);
+		}
+		const [parentId, subIdRaw] = parts;
+		const subId = subIdRaw.trim();
+
+		const parentTask = tasks.find((t) => String(t.id) === String(parentId));
+		if (!parentTask) {
+			throw new Error(`Parent task ${parentId} not found`);
+		}
+
+		const subtaskIndex = (parentTask.subtasks || []).findIndex(
+			(st) => String(st.id) === subId
+		);
+		if (subtaskIndex === -1) {
+			throw new Error(
+				`Subtask ${subtaskId} not found in parent task ${parentId}`
+			);
+		}
+
+		const {
+			id: _id,
+			subtasks: _subtasks,
+			...fieldUpdates
+		} = updates as Partial<Task> & { parentId?: string };
+		delete (fieldUpdates as { parentId?: string }).parentId;
+
+		const existingSubtask = parentTask.subtasks[subtaskIndex];
+		parentTask.subtasks[subtaskIndex] = {
+			...existingSubtask,
+			...(fieldUpdates as Partial<Subtask>),
+			...((existingSubtask.metadata || fieldUpdates.metadata) && {
+				metadata: {
+					...(existingSubtask.metadata || {}),
+					...(fieldUpdates.metadata || {})
+				}
+			}),
+			id: existingSubtask.id,
+			parentId: existingSubtask.parentId
+		};
+
 		await this.saveTasks(tasks, tag);
 	}
 
