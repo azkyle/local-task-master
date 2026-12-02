@@ -54,6 +54,19 @@ Neither step calls a network service or needs an API key.
 - Clean up `.taskmaster/config.json` (model settings) and `supported-models.json`.
 - Review `packages/tm-bridge` and the Hamster remote paths for AI-dependent behavior.
 
+**Status: done**, with these items carried into Phase 2:
+- `scripts/modules/ai-services-unified.js` is kept as a placeholder whose services throw `AiRoutingRemovedError`, so the 10 AI commands still load. Delete it once every command uses prepare/apply.
+- AI usage telemetry (`telemetryData`, `displayAiUsageSummary`) is still threaded through the AI commands; remove it as each command is refactored.
+- `--research` help text still mentions Perplexity; redefine it per command.
+- Streaming parse-prd still exists (and `@streamparser/json` with it); drop it in Phase 2.
+- `packages/tm-bridge` was not reviewed yet.
+- The repo's own `.taskmaster/config.json` still has a `models` section; it is ignored on load.
+- `apps/extension` dev-depends on the published `task-master-ai` package, which still pulls the AI SDKs into `node_modules`. Out of scope for now.
+
+Test notes:
+- Pre-existing failures (also fail on the original code): `tests/integration/manage-gitignore.test.js`, the `@tm/profiles` cursor case-insensitive test, and the `@tm/mcp` generate tool tests (they time out waiting for `npx @modelcontextprotocol/inspector`).
+- Jest has a pre-existing order-dependent flake (`__signal_exit_emitter__`): run `npx jest --clearCache` before `npm test` for a reliable result.
+
 ### Phase 2: Prepare / apply per command
 - Refactor each of the 10 command files into prepare and apply functions, reusing the existing prompt loading and `COMMAND_SCHEMAS`.
 - Move `scope-adjustment` inline prompts and schemas into `src/prompts` and `src/schemas` for consistency.
