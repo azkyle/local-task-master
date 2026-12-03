@@ -11,7 +11,8 @@ export {
 	generateSubtaskId,
 	isValidTaskId,
 	isValidSubtaskId,
-	getParentTaskId
+	getParentTaskId,
+	resolveSubtaskParentId
 } from './id-generator.js';
 
 // Export git utilities

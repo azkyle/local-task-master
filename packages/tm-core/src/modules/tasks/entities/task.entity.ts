@@ -3,6 +3,7 @@
  */
 
 import { ERROR_CODES, TaskMasterError } from '../../../common/errors/task-master-error.js';
+import { resolveSubtaskParentId } from '../../../common/utils/id-generator.js';
 import type {
 	Subtask,
 	Task,
@@ -55,7 +56,7 @@ export class TaskEntity implements Task {
 		this.subtasks = (data.subtasks || []).map((subtask) => ({
 			...subtask,
 			id: String(subtask.id),
-			parentId: String(subtask.parentId)
+			parentId: resolveSubtaskParentId(subtask.parentId, data.id)
 		}));
 
 		// Optional properties

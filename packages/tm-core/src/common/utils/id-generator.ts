@@ -209,3 +209,35 @@ export function normalizeDisplayId(id: string): string {
 	// No pattern matched, return as-is
 	return trimmed;
 }
+
+/**
+ * Resolves the parent ID to store on a subtask.
+ * Uses the subtask's own parentId when it has a real value; otherwise the
+ * parent task's ID. Earlier saves could write the literal text "undefined"
+ * or "null", which is treated as missing.
+ *
+ * @param subtaskParentId - The subtask's stored parentId (may be missing)
+ * @param taskId - The ID of the task that contains the subtask
+ * @returns The parent ID as a string
+ * @example
+ * ```typescript
+ * resolveSubtaskParentId(undefined, '5');   // "5"
+ * resolveSubtaskParentId('undefined', '5'); // "5"
+ * resolveSubtaskParentId(5, '5');           // "5"
+ * ```
+ */
+export function resolveSubtaskParentId(
+	subtaskParentId: unknown,
+	taskId: string | number
+): string {
+	if (
+		subtaskParentId === undefined ||
+		subtaskParentId === null ||
+		subtaskParentId === '' ||
+		subtaskParentId === 'undefined' ||
+		subtaskParentId === 'null'
+	) {
+		return String(taskId);
+	}
+	return String(subtaskParentId);
+}

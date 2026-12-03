@@ -3,6 +3,7 @@
  */
 
 import type { Task, TaskMetadata } from '../../../../common/types/index.js';
+import { resolveSubtaskParentId } from '../../../../common/utils/id-generator.js';
 
 export interface FileStorageData {
 	tasks: Task[];
@@ -228,7 +229,7 @@ export class FormatHandler {
 				task.subtasks?.map((subtask) => ({
 					...subtask,
 					id: Number(subtask.id), // Subtask IDs are numbers
-					parentId: String(subtask.parentId) // Parent ID is string (Task ID)
+					parentId: resolveSubtaskParentId(subtask.parentId, task.id) // Parent ID is string (Task ID)
 				})) || []
 		}));
 	}

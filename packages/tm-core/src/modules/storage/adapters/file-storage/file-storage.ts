@@ -8,6 +8,7 @@ import {
 	ERROR_CODES,
 	TaskMasterError
 } from '../../../../common/errors/task-master-error.js';
+import { resolveSubtaskParentId } from '../../../../common/utils/id-generator.js';
 import type {
 	IStorage,
 	LoadTasksOptions,
@@ -295,7 +296,7 @@ export class FileStorage implements IStorage {
 				task.subtasks?.map((subtask) => ({
 					...subtask,
 					id: Number(subtask.id), // Subtask IDs are numbers
-					parentId: String(subtask.parentId) // Parent ID is string (Task ID)
+					parentId: resolveSubtaskParentId(subtask.parentId, task.id) // Parent ID is string (Task ID)
 				})) || []
 		}));
 	}
